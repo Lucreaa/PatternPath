@@ -1,0 +1,251 @@
+- id: staircase_hops
+  title: Staircase Hops
+  pattern: dynamic_programming
+  difficulty: Easy
+  similar: {number: 70, slug: climbing-stairs}
+  statement: >
+    A staircase has `n` steps (n ≥ 1). Each move, you hop up either 1 or 2 steps. Return the number
+    of different hop sequences that land exactly on the top step.
+  examples:
+    - input: "n = 4"
+      output: "5"
+      explain: "1+1+1+1, 1+1+2, 1+2+1, 2+1+1, 2+2"
+    - input: "n = 1"
+      output: "1"
+  data_structure: Array
+  approach:
+    - Create dp, where dp[i] is the number of ways to reach step i.
+    - "Set the base cases: dp[0] = 1 (standing at the bottom) and dp[1] = 1."
+    - For each step i from 2 to n, you can only arrive from step i − 1 or step i − 2.
+    - So dp[i] = dp[i − 1] + dp[i − 2].
+    - Return dp[n].
+  hints:
+    - "Listing every sequence explodes exponentially. Think about the LAST hop instead."
+    - "To land on step i, your last hop came from step i − 1 or step i − 2."
+    - "That gives a recurrence. Fill it in from the bottom up (you only ever need the last two values)."
+  complexity: {time: "O(n)", space: "O(n)"}
+  solutions:
+    python: |
+      def staircase_hops(n):
+          dp = [0] * (n + 1)
+          dp[0] = 1
+          dp[1] = 1
+          for i in range(2, n + 1):
+              dp[i] = dp[i - 1] + dp[i - 2]
+          return dp[n]
+    java: |
+      public int staircaseHops(int n) {
+          int[] dp = new int[n + 1];
+          dp[0] = 1;
+          dp[1] = 1;
+          for (int i = 2; i <= n; i++) {
+              dp[i] = dp[i - 1] + dp[i - 2];
+          }
+          return dp[n];
+      }
+    cpp: |
+      int staircaseHops(int n) {
+          vector<int> dp(n + 1, 0);
+          dp[0] = 1;
+          dp[1] = 1;
+          for (int i = 2; i <= n; i++) {
+              dp[i] = dp[i - 1] + dp[i - 2];
+          }
+          return dp[n];
+      }
+  blanks:
+    python: ["dp[1] = 1", "range(2, n + 1)", "dp[i - 1] + dp[i - 2]"]
+    java: ["dp[1] = 1;", "i <= n", "dp[i - 1] + dp[i - 2]"]
+    cpp: ["dp[1] = 1;", "i <= n", "dp[i - 1] + dp[i - 2]"]
+  bug:
+    python: {find: "dp[0] = 1", replace: "dp[0] = 0", explain: "dp[0] = 1 counts the one way to be at the bottom. With 0, dp[2] comes out as 1 instead of 2."}
+    java: {find: "dp[0] = 1;", replace: "dp[0] = 0;", explain: "dp[0] = 1 counts the one way to be at the bottom. With 0, dp[2] comes out as 1 instead of 2."}
+    cpp: {find: "dp[0] = 1;", replace: "dp[0] = 0;", explain: "dp[0] = 1 counts the one way to be at the bottom. With 0, dp[2] comes out as 1 instead of 2."}
+  checks:
+    - {args: [4], expect: 5}
+    - {args: [1], expect: 1}
+    - {args: [10], expect: 89}
+  trace:
+    array: [1, 1, 2, 3, 5]
+    frames:
+      - {step: 1, vars: {n: 4}, highlight: [0, 1], note: "The cells are dp[0..4]. Base cases: dp[0] = 1, dp[1] = 1."}
+      - {step: 3, pointers: {i: 2}, highlight: [0, 1], note: "dp[2] = dp[1] + dp[0] = 2."}
+      - {step: 3, pointers: {i: 3}, highlight: [1, 2], note: "dp[3] = dp[2] + dp[1] = 3."}
+      - {step: 3, pointers: {i: 4}, highlight: [2, 3], note: "dp[4] = dp[3] + dp[2] = 5."}
+      - {step: 4, pointers: {i: 4}, highlight: [4], note: "The answer is dp[4] = 5."}
+
+- id: festival_stalls
+  title: Festival Stalls
+  pattern: dynamic_programming
+  difficulty: Medium
+  similar: {number: 198, slug: house-robber}
+  statement: >
+    Stalls along a festival lane each award `points[i]` if you visit. The stewards won't let you
+    visit two neighbouring stalls. Return the maximum number of points you can collect.
+  examples:
+    - input: "points = [4, 1, 2, 9, 1]"
+      output: "13"
+      explain: "Visit the stalls worth 4 and 9."
+    - input: "points = [6, 6]"
+      output: "6"
+  data_structure: Array
+  approach:
+    - Let dp[i] be the best total using only the first i + 1 stalls.
+    - Set dp[0] = points[0] and dp[1] = the larger of the first two.
+    - For each later stall, one option is to skip it and keep dp[i − 1].
+    - The other is to visit it, adding its points to dp[i − 2].
+    - dp[i] is the larger of the two options; the answer is the last entry.
+  hints:
+    - "Greedily taking the biggest stalls fails. Try [2, 3, 2]."
+    - "At each stall you either visit it or you don't. What does each choice leave you with?"
+    - "Visiting stall i means stall i − 1 is off-limits, so you build on dp[i − 2]."
+  complexity: {time: "O(n)", space: "O(n)"}
+  solutions:
+    python: |
+      def festival_stalls(points):
+          if len(points) == 1:
+              return points[0]
+          dp = [0] * len(points)
+          dp[0] = points[0]
+          dp[1] = max(points[0], points[1])
+          for i in range(2, len(points)):
+              dp[i] = max(dp[i - 1], dp[i - 2] + points[i])
+          return dp[-1]
+    java: |
+      public int festivalStalls(int[] points) {
+          int n = points.length;
+          if (n == 1) {
+              return points[0];
+          }
+          int[] dp = new int[n];
+          dp[0] = points[0];
+          dp[1] = Math.max(points[0], points[1]);
+          for (int i = 2; i < n; i++) {
+              dp[i] = Math.max(dp[i - 1], dp[i - 2] + points[i]);
+          }
+          return dp[n - 1];
+      }
+    cpp: |
+      int festivalStalls(vector<int>& points) {
+          int n = points.size();
+          if (n == 1) {
+              return points[0];
+          }
+          vector<int> dp(n, 0);
+          dp[0] = points[0];
+          dp[1] = max(points[0], points[1]);
+          for (int i = 2; i < n; i++) {
+              dp[i] = max(dp[i - 1], dp[i - 2] + points[i]);
+          }
+          return dp[n - 1];
+      }
+  blanks:
+    python: ["max(points[0], points[1])", "dp[i - 1]", "dp[i - 2] + points[i]"]
+    java: ["Math.max(points[0], points[1])", "dp[i - 1]", "dp[i - 2] + points[i]"]
+    cpp: ["max(points[0], points[1])", "dp[i - 1]", "dp[i - 2] + points[i]"]
+  bug:
+    python: {find: "dp[1] = max(points[0], points[1])", replace: "dp[1] = points[1]", explain: "dp[1] is the best of the first TWO stalls. If the first stall is worth more, you'd visit that one instead."}
+    java: {find: "dp[1] = Math.max(points[0], points[1]);", replace: "dp[1] = points[1];", explain: "dp[1] is the best of the first TWO stalls. If the first stall is worth more, you'd visit that one instead."}
+    cpp: {find: "dp[1] = max(points[0], points[1]);", replace: "dp[1] = points[1];", explain: "dp[1] is the best of the first TWO stalls. If the first stall is worth more, you'd visit that one instead."}
+  checks:
+    - {args: [[4, 1, 2, 9, 1]], expect: 13}
+    - {args: [[6, 6]], expect: 6}
+    - {args: [[5]], expect: 5}
+    - {args: [[2, 1, 1, 2]], expect: 4}
+  trace:
+    array: [4, 1, 2, 9, 1]
+    frames:
+      - {step: 1, vars: {dp: "[4, 4, -, -, -]"}, highlight: [0, 1], note: "dp[0] = 4. dp[1] = max(4, 1) = 4."}
+      - {step: 4, pointers: {i: 2}, vars: {dp: "[4, 4, 6, -, -]"}, highlight: [0, 2], note: "Visit 2: dp[0] + 2 = 6 beats skipping it (4)."}
+      - {step: 4, pointers: {i: 3}, vars: {dp: "[4, 4, 6, 13, -]"}, highlight: [0, 3], note: "Visit 9: dp[1] + 9 = 13 beats 6."}
+      - {step: 4, pointers: {i: 4}, vars: {dp: "[4, 4, 6, 13, 13]"}, highlight: [0, 3], note: "Visiting the last stall gives 6 + 1 = 7 < 13, so skip it. The answer is 13."}
+
+- id: fewest_coins
+  title: Fewest Coins
+  pattern: dynamic_programming
+  difficulty: Medium
+  similar: {number: 322, slug: coin-change}
+  statement: >
+    Given coin values `coins` (with an unlimited supply of each) and an `amount`, return the fewest
+    coins that add up to exactly `amount`, or `-1` if it can't be done.
+  examples:
+    - input: "coins = [1, 4, 6], amount = 8"
+      output: "2"
+      explain: "4 + 4. Greedily taking the 6 first would need 6 + 1 + 1 = 3 coins."
+    - input: "coins = [5], amount = 3"
+      output: "-1"
+  data_structure: Array
+  approach:
+    - Create dp of size amount + 1 filled with 'infinity', where dp[x] is the fewest coins that make x.
+    - Set dp[0] = 0, since zero coins make zero.
+    - For each amount x from 1 upward, try every coin c that is ≤ x.
+    - Set dp[x] = min(dp[x], dp[x − c] + 1).
+    - Return dp[amount], or −1 if it's still 'infinity'.
+  hints:
+    - "Always grabbing the biggest coin fails for [1, 4, 6] with 8."
+    - "If the last coin you use is c, the rest is the best way to make (x − c)."
+    - "Solve every smaller amount first, from 0 up to the target."
+  complexity: {time: "O(amount · n)", space: "O(amount)"}
+  complexity_options:
+    time: ["O(n)", "O(amount · n)", "O(2ⁿ)", "O(amount log n)"]
+    space: ["O(1)", "O(n)", "O(amount)", "O(amount · n)"]
+  solutions:
+    python: |
+      def fewest_coins(coins, amount):
+          INF = amount + 1
+          dp = [INF] * (amount + 1)
+          dp[0] = 0
+          for x in range(1, amount + 1):
+              for c in coins:
+                  if c <= x:
+                      dp[x] = min(dp[x], dp[x - c] + 1)
+          return dp[amount] if dp[amount] != INF else -1
+    java: |
+      public int fewestCoins(int[] coins, int amount) {
+          int[] dp = new int[amount + 1];
+          Arrays.fill(dp, amount + 1);
+          dp[0] = 0;
+          for (int x = 1; x <= amount; x++) {
+              for (int c : coins) {
+                  if (c <= x) {
+                      dp[x] = Math.min(dp[x], dp[x - c] + 1);
+                  }
+              }
+          }
+          return dp[amount] > amount ? -1 : dp[amount];
+      }
+    cpp: |
+      int fewestCoins(vector<int>& coins, int amount) {
+          vector<int> dp(amount + 1, amount + 1);
+          dp[0] = 0;
+          for (int x = 1; x <= amount; x++) {
+              for (int c : coins) {
+                  if (c <= x) {
+                      dp[x] = min(dp[x], dp[x - c] + 1);
+                  }
+              }
+          }
+          return dp[amount] > amount ? -1 : dp[amount];
+      }
+  blanks:
+    python: ["dp[0] = 0", "c <= x", "dp[x - c] + 1"]
+    java: ["Arrays.fill(dp, amount + 1);", "c <= x", "dp[x - c] + 1"]
+    cpp: ["dp[0] = 0;", "c <= x", "dp[x - c] + 1"]
+  bug:
+    python: {find: "dp[x] = min(dp[x], dp[x - c] + 1)", replace: "dp[x] = min(dp[x], dp[x - c])", explain: "Using coin c adds one coin to the count: dp[x − c] + 1."}
+    java: {find: "dp[x] = Math.min(dp[x], dp[x - c] + 1);", replace: "dp[x] = Math.min(dp[x], dp[x - c]);", explain: "Using coin c adds one coin to the count: dp[x − c] + 1."}
+    cpp: {find: "dp[x] = min(dp[x], dp[x - c] + 1);", replace: "dp[x] = min(dp[x], dp[x - c]);", explain: "Using coin c adds one coin to the count: dp[x − c] + 1."}
+  checks:
+    - {args: [[1, 4, 6], 8], expect: 2}
+    - {args: [[5], 3], expect: -1}
+    - {args: [[2], 0], expect: 0}
+    - {args: [[2, 5], 11], expect: 4}
+  trace:
+    array: [0, 1, 2, 3, 1, 2, 1, 2, 2]
+    frames:
+      - {step: 1, pointers: {x: 0}, vars: {coins: "[1, 4, 6]"}, highlight: [0], note: "The cells are dp[0..8]. dp[0] = 0."}
+      - {step: 3, pointers: {x: 3}, highlight: [1, 2, 3], note: "Only the 1 coin fits, so dp[1..3] = 1, 2, 3."}
+      - {step: 3, pointers: {x: 4}, highlight: [0, 4], note: "Coin 4: dp[0] + 1 = 1."}
+      - {step: 3, pointers: {x: 6}, highlight: [0, 6], note: "Coin 6: dp[0] + 1 = 1."}
+      - {step: 3, pointers: {x: 8}, highlight: [4, 8], note: "Coin 4: dp[4] + 1 = 2 beats coin 6 (dp[2] + 1 = 3)."}
+      - {step: 4, pointers: {x: 8}, highlight: [8], note: "The answer is 2 coins (4 + 4)."}

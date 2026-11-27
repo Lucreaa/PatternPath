@@ -1,0 +1,335 @@
+- id: pizza_toppings
+  title: Pizza Toppings
+  pattern: backtracking
+  difficulty: Medium
+  similar: {number: 78, slug: subsets}
+  statement: >
+    Given a list of distinct `toppings`, return every possible combination of them, including the
+    plain pizza with no toppings. Combinations can be returned in any order.
+  examples:
+    - input: 'toppings = ["ham", "olive"]'
+      output: '[[], ["ham"], ["olive"], ["ham", "olive"]]'
+    - input: 'toppings = ["corn"]'
+      output: '[[], ["corn"]]'
+  data_structure: Recursion (call stack)
+  approach:
+    - Start at index 0 with an empty current combination.
+    - If the index reaches the end of the list, save a copy of the current combination.
+    - "Branch 1: add the topping at this index and recurse on the next index."
+    - Undo that choice by removing the topping (backtrack).
+    - "Branch 2: skip the topping and recurse on the next index."
+  hints:
+    - "For every topping there are exactly two choices. How many combinations is that?"
+    - "Make the choice, explore everything that follows, then undo the choice."
+    - "Save a COPY of the current list. The list itself keeps changing."
+  complexity: {time: "O(n · 2ⁿ)", space: "O(n)"}
+  complexity_options:
+    time: ["O(n²)", "O(n · 2ⁿ)", "O(n!)", "O(n log n)"]
+    space: ["O(1)", "O(n)", "O(2ⁿ)", "O(log n)"]
+  solutions:
+    python: |
+      def topping_combos(toppings):
+          result = []
+          current = []
+
+          def explore(i):
+              if i == len(toppings):
+                  result.append(current[:])
+                  return
+              current.append(toppings[i])
+              explore(i + 1)
+              current.pop()
+              explore(i + 1)
+
+          explore(0)
+          return result
+    java: |
+      public List<List<String>> toppingCombos(String[] toppings) {
+          List<List<String>> result = new ArrayList<>();
+          explore(toppings, 0, new ArrayList<>(), result);
+          return result;
+      }
+
+      private void explore(String[] toppings, int i, List<String> current, List<List<String>> result) {
+          if (i == toppings.length) {
+              result.add(new ArrayList<>(current));
+              return;
+          }
+          current.add(toppings[i]);
+          explore(toppings, i + 1, current, result);
+          current.remove(current.size() - 1);
+          explore(toppings, i + 1, current, result);
+      }
+    cpp: |
+      void explore(vector<string>& toppings, int i, vector<string>& current, vector<vector<string>>& result) {
+          if (i == (int)toppings.size()) {
+              result.push_back(current);
+              return;
+          }
+          current.push_back(toppings[i]);
+          explore(toppings, i + 1, current, result);
+          current.pop_back();
+          explore(toppings, i + 1, current, result);
+      }
+
+      vector<vector<string>> toppingCombos(vector<string>& toppings) {
+          vector<vector<string>> result;
+          vector<string> current;
+          explore(toppings, 0, current, result);
+          return result;
+      }
+  blanks:
+    python: [{answer: "current[:]", accept: ["list(current)", "current.copy()"]}, "current.append(toppings[i])", "current.pop()"]
+    java: ["new ArrayList<>(current)", "current.add(toppings[i]);", "current.remove(current.size() - 1);"]
+    cpp: ["result.push_back(current);", "current.push_back(toppings[i]);", "current.pop_back();"]
+  bug:
+    python: {find: "result.append(current[:])", replace: "result.append(current)", explain: "current keeps changing. Saving the list itself means every entry ends up as the same (empty) list. Save a copy."}
+    java: {find: "result.add(new ArrayList<>(current));", replace: "result.add(current);", explain: "current keeps changing. Saving the list itself means every entry ends up as the same (empty) list. Save a copy."}
+    cpp: {find: "if (i == (int)toppings.size()) {", replace: "if (i > (int)toppings.size()) {", explain: "The base case is when i equals the size. With >, the code reads toppings[size], past the end."}
+  io: {returns: sorted_nested}
+  checks:
+    - {args: [["ham", "olive"]], expect: [[], ["ham"], ["olive"], ["ham", "olive"]]}
+    - {args: [["corn"]], expect: [[], ["corn"]]}
+    - {args: [["a", "b", "c"]], expect: [[], ["a"], ["b"], ["c"], ["a", "b"], ["a", "c"], ["b", "c"], ["a", "b", "c"]]}
+  trace:
+    array: ["ham", "olive"]
+    frames:
+      - {step: 0, pointers: {i: 0}, vars: {current: "[]", result: "[]"}, note: "Start at ham with an empty pizza."}
+      - {step: 2, pointers: {i: 1}, vars: {current: "[ham]"}, highlight: [0], note: "Include ham, move on to olive."}
+      - {step: 1, vars: {current: "[ham, olive]", result: "[[ham, olive]]"}, highlight: [0, 1], note: "Include olive. End of the list, so save a copy."}
+      - {step: 4, vars: {current: "[ham]", result: "[[ham, olive], [ham]]"}, highlight: [0], note: "Undo olive, take the skip branch, save [ham]."}
+      - {step: 4, pointers: {i: 0}, vars: {current: "[]", result: "[[ham, olive], [ham], [olive], []]"}, note: "Back at ham: undo it and explore the skip branch, giving [olive] and []."}
+
+- id: seating_orders
+  title: Seating Orders
+  pattern: backtracking
+  difficulty: Medium
+  similar: {number: 46, slug: permutations}
+  statement: >
+    Given a list of distinct guest IDs, return every possible order in which they could sit in a
+    row (every permutation). The orders can be returned in any order.
+  examples:
+    - input: "guests = [4, 7, 9]"
+      output: "[[4, 7, 9], [4, 9, 7], [7, 4, 9], [7, 9, 4], [9, 4, 7], [9, 7, 4]]"
+    - input: "guests = [5]"
+      output: "[[5]]"
+  data_structure: Recursion (call stack)
+  approach:
+    - Keep the current order and a record of which guests are already seated.
+    - If every guest is seated, save a copy of the order.
+    - Otherwise try each guest who isn't seated yet in the next seat.
+    - Mark them seated, add them, and recurse to fill the next seat.
+    - Remove them and unmark them (backtrack) before trying the next guest.
+  hints:
+    - "The first seat has n choices, the next has n − 1, and so on. That's n! orders."
+    - "Track which guests are already used so you don't seat anyone twice."
+    - "Choose, recurse, un-choose."
+  complexity: {time: "O(n · n!)", space: "O(n)"}
+  complexity_options:
+    time: ["O(n²)", "O(2ⁿ)", "O(n · n!)", "O(n log n)"]
+    space: ["O(1)", "O(n)", "O(n!)", "O(n²)"]
+  solutions:
+    python: |
+      def seating_orders(guests):
+          result = []
+          current = []
+          used = [False] * len(guests)
+
+          def explore():
+              if len(current) == len(guests):
+                  result.append(current[:])
+                  return
+              for i, guest in enumerate(guests):
+                  if used[i]:
+                      continue
+                  used[i] = True
+                  current.append(guest)
+                  explore()
+                  current.pop()
+                  used[i] = False
+
+          explore()
+          return result
+    java: |
+      public List<List<Integer>> seatingOrders(int[] guests) {
+          List<List<Integer>> result = new ArrayList<>();
+          explore(guests, new boolean[guests.length], new ArrayList<>(), result);
+          return result;
+      }
+
+      private void explore(int[] guests, boolean[] used, List<Integer> current, List<List<Integer>> result) {
+          if (current.size() == guests.length) {
+              result.add(new ArrayList<>(current));
+              return;
+          }
+          for (int i = 0; i < guests.length; i++) {
+              if (used[i]) {
+                  continue;
+              }
+              used[i] = true;
+              current.add(guests[i]);
+              explore(guests, used, current, result);
+              current.remove(current.size() - 1);
+              used[i] = false;
+          }
+      }
+    cpp: |
+      void explore(vector<int>& guests, vector<bool>& used, vector<int>& current, vector<vector<int>>& result) {
+          if (current.size() == guests.size()) {
+              result.push_back(current);
+              return;
+          }
+          for (int i = 0; i < (int)guests.size(); i++) {
+              if (used[i]) {
+                  continue;
+              }
+              used[i] = true;
+              current.push_back(guests[i]);
+              explore(guests, used, current, result);
+              current.pop_back();
+              used[i] = false;
+          }
+      }
+
+      vector<vector<int>> seatingOrders(vector<int>& guests) {
+          vector<vector<int>> result;
+          vector<int> current;
+          vector<bool> used(guests.size(), false);
+          explore(guests, used, current, result);
+          return result;
+      }
+  blanks:
+    python: ["len(current) == len(guests)", "used[i] = True", "used[i] = False"]
+    java: ["current.size() == guests.length", "used[i] = true;", "used[i] = false;"]
+    cpp: ["current.size() == guests.size()", "used[i] = true;", "used[i] = false;"]
+  bug:
+    python: {find: "continue", replace: "break", explain: "break stops trying the remaining guests for this seat. continue just skips the one already seated."}
+    java: {find: "continue;", replace: "break;", explain: "break stops trying the remaining guests for this seat. continue just skips the one already seated."}
+    cpp: {find: "continue;", replace: "break;", explain: "break stops trying the remaining guests for this seat. continue just skips the one already seated."}
+  io: {returns: sorted}
+  checks:
+    - {args: [[4, 7, 9]], expect: [[4, 7, 9], [4, 9, 7], [7, 4, 9], [7, 9, 4], [9, 4, 7], [9, 7, 4]]}
+    - {args: [[5]], expect: [[5]]}
+  trace:
+    array: [4, 7, 9]
+    frames:
+      - {step: 0, vars: {current: "[]", used: "[F, F, F]"}, note: "Nobody is seated yet."}
+      - {step: 3, pointers: {i: 0}, vars: {current: "[4]", used: "[T, F, F]"}, highlight: [0], note: "Seat 4 first."}
+      - {step: 3, pointers: {i: 1}, vars: {current: "[4, 7]", used: "[T, T, F]"}, highlight: [0, 1], note: "Seat 7 next."}
+      - {step: 1, pointers: {i: 2}, vars: {current: "[4, 7, 9]", result: "[[4, 7, 9]]"}, highlight: [0, 1, 2], note: "Everyone is seated: save the order."}
+      - {step: 4, pointers: {i: 2}, vars: {current: "[4, 9]", used: "[T, F, T]"}, highlight: [0, 2], note: "Backtrack: remove 9 and 7, then try 9 in the second seat."}
+      - {step: 1, vars: {current: "[4, 9, 7]", result: "[[4, 7, 9], [4, 9, 7]]"}, highlight: [0, 1, 2], note: "Save [4, 9, 7]. Starting with 7 and then 9 gives the other four orders."}
+
+- id: exact_change
+  title: Exact Change
+  pattern: backtracking
+  difficulty: Medium
+  similar: {number: 39, slug: combination-sum}
+  statement: >
+    A vending machine must give exact change. Given distinct `coins` values (with an unlimited supply
+    of each) and an `amount`, return every distinct combination of coins that adds up to `amount`.
+    Combinations that use the same coins in a different order count as the same. Return them in any
+    order.
+  examples:
+    - input: "coins = [3, 4, 5], amount = 10"
+      output: "[[3, 3, 4], [5, 5]]"
+    - input: "coins = [7], amount = 3"
+      output: "[]"
+  data_structure: Recursion (call stack)
+  approach:
+    - Start at coin index 0 with an empty combination and the full amount remaining.
+    - If the remaining amount is 0, save a copy of the combination.
+    - Try each coin from the current index onward, skipping any that are bigger than what remains.
+    - Add the coin and recurse with the SAME index (coins can repeat) and a smaller remainder.
+    - Remove the coin (backtrack) and try the next one.
+  hints:
+    - "Without a rule, [3, 3, 4] and [4, 3, 3] would both be generated. How do you avoid duplicates?"
+    - "Only allow coins at or after the current index, so every combination is built in one fixed order."
+    - "Pass the same index again to allow reusing a coin."
+  complexity: {time: "Exponential", space: "O(amount)"}
+  complexity_options:
+    time: ["O(n)", "O(n log n)", "O(n²)", "Exponential"]
+    space: ["O(1)", "O(amount)", "O(n²)", "O(2ⁿ)"]
+  solutions:
+    python: |
+      def exact_change(coins, amount):
+          result = []
+          current = []
+
+          def explore(start, remaining):
+              if remaining == 0:
+                  result.append(current[:])
+                  return
+              for i in range(start, len(coins)):
+                  if coins[i] > remaining:
+                      continue
+                  current.append(coins[i])
+                  explore(i, remaining - coins[i])
+                  current.pop()
+
+          explore(0, amount)
+          return result
+    java: |
+      public List<List<Integer>> exactChange(int[] coins, int amount) {
+          List<List<Integer>> result = new ArrayList<>();
+          explore(coins, 0, amount, new ArrayList<>(), result);
+          return result;
+      }
+
+      private void explore(int[] coins, int start, int remaining, List<Integer> current, List<List<Integer>> result) {
+          if (remaining == 0) {
+              result.add(new ArrayList<>(current));
+              return;
+          }
+          for (int i = start; i < coins.length; i++) {
+              if (coins[i] > remaining) {
+                  continue;
+              }
+              current.add(coins[i]);
+              explore(coins, i, remaining - coins[i], current, result);
+              current.remove(current.size() - 1);
+          }
+      }
+    cpp: |
+      void explore(vector<int>& coins, int start, int remaining, vector<int>& current, vector<vector<int>>& result) {
+          if (remaining == 0) {
+              result.push_back(current);
+              return;
+          }
+          for (int i = start; i < (int)coins.size(); i++) {
+              if (coins[i] > remaining) {
+                  continue;
+              }
+              current.push_back(coins[i]);
+              explore(coins, i, remaining - coins[i], current, result);
+              current.pop_back();
+          }
+      }
+
+      vector<vector<int>> exactChange(vector<int>& coins, int amount) {
+          vector<vector<int>> result;
+          vector<int> current;
+          explore(coins, 0, amount, current, result);
+          return result;
+      }
+  blanks:
+    python: ["remaining == 0", "explore(i, remaining - coins[i])", "current.pop()"]
+    java: ["remaining == 0", "explore(coins, i, remaining - coins[i], current, result);", "current.remove(current.size() - 1);"]
+    cpp: ["remaining == 0", "explore(coins, i, remaining - coins[i], current, result);", "current.pop_back();"]
+  bug:
+    python: {find: "explore(i, remaining - coins[i])", replace: "explore(i + 1, remaining - coins[i])", explain: "Passing i + 1 means each coin can only be used once, so [5, 5] is never found. Pass i to allow reuse."}
+    java: {find: "explore(coins, i, remaining - coins[i], current, result);", replace: "explore(coins, i + 1, remaining - coins[i], current, result);", explain: "Passing i + 1 means each coin can only be used once, so [5, 5] is never found. Pass i to allow reuse."}
+    cpp: {find: "explore(coins, i, remaining - coins[i], current, result);", replace: "explore(coins, i + 1, remaining - coins[i], current, result);", explain: "Passing i + 1 means each coin can only be used once, so [5, 5] is never found. Pass i to allow reuse."}
+  io: {returns: sorted_nested}
+  checks:
+    - {args: [[3, 4, 5], 10], expect: [[3, 3, 4], [5, 5]]}
+    - {args: [[7], 3], expect: []}
+    - {args: [[2], 4], expect: [[2, 2]]}
+  trace:
+    array: [3, 4, 5]
+    frames:
+      - {step: 0, vars: {remaining: 10, current: "[]"}, note: "The cells are the coins. 10 still to make."}
+      - {step: 3, pointers: {i: 0}, vars: {remaining: 7, current: "[3]"}, highlight: [0], note: "Take a 3 and stay on index 0, so 3 can be reused."}
+      - {step: 3, pointers: {i: 0}, vars: {remaining: 4, current: "[3, 3]"}, highlight: [0], note: "Take another 3."}
+      - {step: 1, pointers: {i: 1}, vars: {remaining: 0, current: "[3, 3, 4]", result: "[[3, 3, 4]]"}, highlight: [0, 1], note: "A third 3 would leave 1 (dead end). A 4 makes exactly 0: save."}
+      - {step: 4, pointers: {i: 2}, vars: {remaining: 0, current: "[5, 5]", result: "[[3, 3, 4], [5, 5]]"}, highlight: [2], note: "Backtracking eventually tries 5 + 5. Every other path overshoots."}

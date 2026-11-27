@@ -1,0 +1,268 @@
+- id: org_chart_depth
+  title: Org Chart Depth
+  pattern: trees
+  difficulty: Easy
+  similar: {number: 104, slug: maximum-depth-of-binary-tree}
+  statement: >
+    A company's reporting structure is stored as a binary tree (each node has `val`, `left` and
+    `right`). Return the number of levels from the CEO at the root down to the deepest employee.
+    An empty tree has depth 0. Trees are written in level order, with `null` for a missing child.
+  examples:
+    - input: "root = [5, 3, 8, null, null, 6, 9, null, 7]"
+      output: "4"
+      explain: "The longest chain is 5 → 8 → 6 → 7."
+    - input: "root = [4, 2]"
+      output: "2"
+  data_structure: Tree
+  approach:
+    - If the node is empty, its depth is 0.
+    - Recursively find the depth of the left subtree.
+    - Recursively find the depth of the right subtree.
+    - The node's depth is 1 + the larger of the two.
+  hints:
+    - "If you knew the depth of both subtrees, how would you get the depth of the whole tree?"
+    - "What's the depth of an empty tree? That's your base case."
+    - "depth(node) = 1 + max(depth(left), depth(right))."
+  complexity: {time: "O(n)", space: "O(h)"}
+  complexity_options:
+    space: ["O(1)", "O(h)", "O(n²)", "O(n log n)"]
+  solutions:
+    python: |
+      def org_depth(root):
+          if root is None:
+              return 0
+          left = org_depth(root.left)
+          right = org_depth(root.right)
+          return 1 + max(left, right)
+    java: |
+      public int orgDepth(TreeNode root) {
+          if (root == null) {
+              return 0;
+          }
+          int left = orgDepth(root.left);
+          int right = orgDepth(root.right);
+          return 1 + Math.max(left, right);
+      }
+    cpp: |
+      int orgDepth(TreeNode* root) {
+          if (root == nullptr) {
+              return 0;
+          }
+          int left = orgDepth(root->left);
+          int right = orgDepth(root->right);
+          return 1 + max(left, right);
+      }
+  blanks:
+    python: [{answer: "root is None", accept: ["not root", "root == None"]}, "org_depth(root.left)", "1 + max(left, right)"]
+    java: ["root == null", "orgDepth(root.left)", "1 + Math.max(left, right)"]
+    cpp: [{answer: "root == nullptr", accept: ["!root"]}, "orgDepth(root->left)", "1 + max(left, right)"]
+  bug:
+    python: {find: "return 1 + max(left, right)", replace: "return max(left, right)", explain: "Each level adds one. Without the + 1, every tree has depth 0."}
+    java: {find: "return 1 + Math.max(left, right);", replace: "return Math.max(left, right);", explain: "Each level adds one. Without the + 1, every tree has depth 0."}
+    cpp: {find: "return 1 + max(left, right);", replace: "return max(left, right);", explain: "Each level adds one. Without the + 1, every tree has depth 0."}
+  io: {args: [tree]}
+  checks:
+    - {args: [[5, 3, 8, null, null, 6, 9, null, 7]], expect: 4}
+    - {args: [[]], expect: 0}
+    - {args: [[4, 2]], expect: 2}
+  trace:
+    array: [5, 3, 8, 6, 9, 7]
+    frames:
+      - {step: 0, note: "The cells are the nodes in level order. Depth is worked out bottom-up."}
+      - {step: 3, pointers: {node: 5}, vars: {"depth(7)": 1}, note: "7 is a leaf: 1 + max(0, 0) = 1."}
+      - {step: 3, pointers: {node: 3}, vars: {"depth(6)": 2}, note: "6 has one child (7): 1 + max(0, 1) = 2."}
+      - {step: 3, pointers: {node: 2}, vars: {"depth(9)": 1, "depth(8)": 3}, note: "8: 1 + max(2, 1) = 3."}
+      - {step: 3, pointers: {node: 1}, vars: {"depth(3)": 1}, note: "3 is a leaf: depth 1."}
+      - {step: 3, pointers: {node: 0}, vars: {"depth(5)": 4}, highlight: [0, 2, 3, 5], note: "Root: 1 + max(1, 3) = 4."}
+
+- id: mirror_the_tree
+  title: Mirror the Tree
+  pattern: trees
+  difficulty: Easy
+  similar: {number: 226, slug: invert-binary-tree}
+  statement: >
+    Flip a binary tree left to right so it becomes its mirror image: every node's left and right
+    children swap places. Return the root. Trees are written in level order, with `null` for a
+    missing child.
+  examples:
+    - input: "root = [6, 2, 9, 1, 4]"
+      output: "[6, 9, 2, null, null, 4, 1]"
+    - input: "root = []"
+      output: "[]"
+  data_structure: Tree
+  approach:
+    - If the node is empty, return it.
+    - Swap its left and right children.
+    - Mirror the new left subtree.
+    - Mirror the new right subtree.
+    - Return the node.
+  hints:
+    - "Mirroring the whole tree means mirroring every subtree too."
+    - "At a single node, the only change is swapping its two child pointers."
+    - "Swap, then recurse into both children. Order doesn't matter as long as every node is visited."
+  complexity: {time: "O(n)", space: "O(h)"}
+  complexity_options:
+    space: ["O(1)", "O(h)", "O(n²)", "O(n log n)"]
+  solutions:
+    python: |
+      def mirror_tree(root):
+          if root is None:
+              return None
+          root.left, root.right = root.right, root.left
+          mirror_tree(root.left)
+          mirror_tree(root.right)
+          return root
+    java: |
+      public TreeNode mirrorTree(TreeNode root) {
+          if (root == null) {
+              return null;
+          }
+          TreeNode temp = root.left;
+          root.left = root.right;
+          root.right = temp;
+          mirrorTree(root.left);
+          mirrorTree(root.right);
+          return root;
+      }
+    cpp: |
+      TreeNode* mirrorTree(TreeNode* root) {
+          if (root == nullptr) {
+              return nullptr;
+          }
+          swap(root->left, root->right);
+          mirrorTree(root->left);
+          mirrorTree(root->right);
+          return root;
+      }
+  blanks:
+    python: ["root.right, root.left", "mirror_tree(root.left)", "mirror_tree(root.right)"]
+    java: ["TreeNode temp = root.left;", "root.left = root.right;", "root.right = temp;"]
+    cpp: ["swap(root->left, root->right);", "mirrorTree(root->left);"]
+  bug:
+    python: {find: "root.left, root.right = root.right, root.left", replace: "root.left = root.right", explain: "Assigning only one side loses the original left subtree. Swap both at once."}
+    java: {find: "root.right = temp;", replace: "root.right = root.left;", explain: "By now root.left already holds the old right child. Use the saved temp."}
+    cpp: {find: "swap(root->left, root->right);", replace: "root->left = root->right;", explain: "Assigning only one side loses the original left subtree. Swap both."}
+  io: {args: [tree], returns: tree}
+  checks:
+    - {args: [[6, 2, 9, 1, 4]], expect: [6, 9, 2, null, null, 4, 1]}
+    - {args: [[]], expect: []}
+    - {args: [[1, 2]], expect: [1, null, 2]}
+  trace:
+    array: [6, 2, 9, 1, 4]
+    frames:
+      - {step: 0, pointers: {node: 0}, note: "The cells are the original nodes in level order. Start at the root, 6."}
+      - {step: 1, pointers: {node: 0}, vars: {"6's children": "(9, 2)"}, highlight: [1, 2], note: "Swap 6's children: 9 is now on the left."}
+      - {step: 2, pointers: {node: 2}, note: "Mirror the new left subtree (9). It has no children, so nothing changes."}
+      - {step: 3, pointers: {node: 1}, vars: {"2's children": "(4, 1)"}, highlight: [3, 4], note: "Mirror the new right subtree (2): swap 1 and 4."}
+      - {step: 4, pointers: {node: 0}, note: "Result: [6, 9, 2, null, null, 4, 1]."}
+
+- id: floor_by_floor
+  title: Floor by Floor
+  pattern: trees
+  difficulty: Medium
+  similar: {number: 102, slug: binary-tree-level-order-traversal}
+  statement: >
+    Return the values of a binary tree one level at a time: a list of lists, top level first, with
+    each level read from left to right. Trees are written in level order, with `null` for a missing
+    child.
+  examples:
+    - input: "root = [8, 4, 12, 2, 6, null, 15]"
+      output: "[[8], [4, 12], [2, 6, 15]]"
+    - input: "root = []"
+      output: "[]"
+  data_structure: Queue
+  approach:
+    - If the tree is empty, return an empty list. Otherwise put the root in a queue.
+    - While the queue isn't empty, note its size. That's how many nodes are on this level.
+    - Remove exactly that many nodes from the front, collecting their values.
+    - Add each removed node's children to the back of the queue.
+    - Append the level's values to the result and repeat.
+  hints:
+    - "Recursion naturally goes deep first. You want to go wide first."
+    - "A first-in, first-out queue visits nodes in level order."
+    - "Before processing a level, freeze the queue size so you know where the level ends."
+  complexity: {time: "O(n)", space: "O(n)"}
+  solutions:
+    python: |
+      from collections import deque
+
+      def floor_by_floor(root):
+          if root is None:
+              return []
+          result = []
+          queue = deque([root])
+          while queue:
+              level = []
+              for _ in range(len(queue)):
+                  node = queue.popleft()
+                  level.append(node.val)
+                  if node.left:
+                      queue.append(node.left)
+                  if node.right:
+                      queue.append(node.right)
+              result.append(level)
+          return result
+    java: |
+      public List<List<Integer>> floorByFloor(TreeNode root) {
+          List<List<Integer>> result = new ArrayList<>();
+          if (root == null) {
+              return result;
+          }
+          Queue<TreeNode> queue = new ArrayDeque<>();
+          queue.add(root);
+          while (!queue.isEmpty()) {
+              int size = queue.size();
+              List<Integer> level = new ArrayList<>();
+              for (int i = 0; i < size; i++) {
+                  TreeNode node = queue.poll();
+                  level.add(node.val);
+                  if (node.left != null) queue.add(node.left);
+                  if (node.right != null) queue.add(node.right);
+              }
+              result.add(level);
+          }
+          return result;
+      }
+    cpp: |
+      vector<vector<int>> floorByFloor(TreeNode* root) {
+          vector<vector<int>> result;
+          if (!root) {
+              return result;
+          }
+          queue<TreeNode*> q;
+          q.push(root);
+          while (!q.empty()) {
+              int size = q.size();
+              vector<int> level;
+              for (int i = 0; i < size; i++) {
+                  TreeNode* node = q.front();
+                  q.pop();
+                  level.push_back(node->val);
+                  if (node->left) q.push(node->left);
+                  if (node->right) q.push(node->right);
+              }
+              result.push_back(level);
+          }
+          return result;
+      }
+  blanks:
+    python: ["deque([root])", "len(queue)", "queue.popleft()", "result.append(level)"]
+    java: ["int size = queue.size();", "queue.poll()", "result.add(level);"]
+    cpp: ["int size = q.size();", "q.front()", "result.push_back(level);"]
+  bug:
+    python: {find: "node = queue.popleft()", replace: "node = queue.pop()", explain: "pop() takes from the right end, which turns the queue into a stack and breaks level order. Take from the left."}
+    java: {find: "for (int i = 0; i < size; i++) {", replace: "for (int i = 0; i < queue.size(); i++) {", explain: "queue.size() grows as children are added, so levels blend together. Freeze the size first."}
+    cpp: {find: "for (int i = 0; i < size; i++) {", replace: "for (int i = 0; i < (int)q.size(); i++) {", explain: "q.size() grows as children are added, so levels blend together. Freeze the size first."}
+  io: {args: [tree]}
+  checks:
+    - {args: [[8, 4, 12, 2, 6, null, 15]], expect: [[8], [4, 12], [2, 6, 15]]}
+    - {args: [[]], expect: []}
+    - {args: [[1]], expect: [[1]]}
+  trace:
+    array: [8, 4, 12, 2, 6, 15]
+    frames:
+      - {step: 0, pointers: {node: 0}, vars: {queue: "[8]"}, note: "The cells are the nodes in level order. Start with the root in the queue."}
+      - {step: 3, highlight: [0], vars: {queue: "[4, 12]", result: "[[8]]"}, note: "Level 1: remove 8, add its children 4 and 12."}
+      - {step: 1, vars: {size: 2, queue: "[4, 12]"}, note: "2 nodes in the queue means 2 nodes on this level."}
+      - {step: 4, highlight: [1, 2], vars: {queue: "[2, 6, 15]", result: "[[8], [4, 12]]"}, note: "Remove 4 and 12; their children join the queue."}
+      - {step: 4, highlight: [3, 4, 5], vars: {queue: "[]", result: "[[8], [4, 12], [2, 6, 15]]"}, note: "Last level: 2, 6, 15. Done."}

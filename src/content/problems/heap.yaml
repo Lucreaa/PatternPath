@@ -1,0 +1,265 @@
+- id: leaderboard_rank
+  title: Leaderboard Rank
+  pattern: heap
+  difficulty: Medium
+  similar: {number: 215, slug: kth-largest-element-in-an-array}
+  statement: >
+    Given an unsorted list of game `scores` (scores can repeat) and a number `k`, return the k-th
+    highest score, counting duplicates. Try to do better than sorting everything.
+  examples:
+    - input: "scores = [40, 15, 70, 55, 90], k = 2"
+      output: "70"
+    - input: "scores = [5, 5, 3], k = 2"
+      output: "5"
+  data_structure: Heap
+  approach:
+    - Create an empty min-heap.
+    - Push each score onto the heap.
+    - If the heap grows past k items, pop the smallest.
+    - The heap now holds the k highest scores; its top (the smallest of them) is the answer.
+  hints:
+    - "Sorting is O(n log n). You only care about the top k."
+    - "Keep a small group of 'the best k seen so far'. Which one do you kick out when a better score arrives?"
+    - "A min-heap of size k gives you the weakest of the top k in O(1)."
+  complexity: {time: "O(n log k)", space: "O(k)"}
+  complexity_options:
+    time: ["O(log n)", "O(n log k)", "O(n²)", "O(k)"]
+    space: ["O(1)", "O(k)", "O(n²)", "O(log n)"]
+  solutions:
+    python: |
+      import heapq
+
+      def kth_highest(scores, k):
+          heap = []
+          for score in scores:
+              heapq.heappush(heap, score)
+              if len(heap) > k:
+                  heapq.heappop(heap)
+          return heap[0]
+    java: |
+      public int kthHighest(int[] scores, int k) {
+          PriorityQueue<Integer> heap = new PriorityQueue<>();
+          for (int score : scores) {
+              heap.add(score);
+              if (heap.size() > k) {
+                  heap.poll();
+              }
+          }
+          return heap.peek();
+      }
+    cpp: |
+      int kthHighest(vector<int>& scores, int k) {
+          priority_queue<int, vector<int>, greater<int>> heap;
+          for (int score : scores) {
+              heap.push(score);
+              if ((int)heap.size() > k) {
+                  heap.pop();
+              }
+          }
+          return heap.top();
+      }
+  blanks:
+    python: ["heapq.heappush(heap, score)", "len(heap) > k", "heap[0]"]
+    java: ["new PriorityQueue<>()", "heap.size() > k", "heap.peek()"]
+    cpp: ["greater<int>", "heap.pop();", "heap.top()"]
+  bug:
+    python: {find: "if len(heap) > k:", replace: "if len(heap) >= k:", explain: "Popping at size k leaves only k − 1 scores, so the top is the (k−1)-th highest."}
+    java: {find: "PriorityQueue<Integer> heap = new PriorityQueue<>();", replace: "PriorityQueue<Integer> heap = new PriorityQueue<>(Collections.reverseOrder());", explain: "A max-heap pops the BIGGEST score, throwing away the ones you need. Keep a min-heap of size k."}
+    cpp: {find: "priority_queue<int, vector<int>, greater<int>> heap;", replace: "priority_queue<int> heap;", explain: "A max-heap pops the BIGGEST score, throwing away the ones you need. Keep a min-heap of size k."}
+  checks:
+    - {args: [[40, 15, 70, 55, 90], 2], expect: 70}
+    - {args: [[5, 5, 3], 2], expect: 5}
+    - {args: [[7], 1], expect: 7}
+  trace:
+    array: [40, 15, 70, 55, 90]
+    frames:
+      - {step: 1, pointers: {i: 0}, vars: {k: 2, heap: "[40]"}, note: "Push 40."}
+      - {step: 1, pointers: {i: 1}, vars: {heap: "[15, 40]"}, note: "Push 15."}
+      - {step: 2, pointers: {i: 2}, vars: {heap: "[40, 70]"}, note: "Push 70. Size 3 > 2, so pop the smallest (15)."}
+      - {step: 2, pointers: {i: 3}, vars: {heap: "[55, 70]"}, note: "Push 55, pop 40."}
+      - {step: 2, pointers: {i: 4}, vars: {heap: "[70, 90]"}, note: "Push 90, pop 55."}
+      - {step: 3, vars: {heap: "[70, 90]"}, highlight: [2], note: "The top of the heap is 70: the 2nd highest score."}
+
+- id: trending_tags
+  title: Trending Tags
+  pattern: heap
+  difficulty: Medium
+  similar: {number: 347, slug: top-k-frequent-elements}
+  statement: >
+    Given the list of hashtags used in today's posts and a number `k`, return the `k` most-used tags,
+    in any order. The answer is guaranteed to be unique.
+  examples:
+    - input: 'tags = ["ai", "web", "ai", "game", "web", "ai"], k = 2'
+      output: '["ai", "web"]'
+    - input: 'tags = ["x"], k = 1'
+      output: '["x"]'
+  data_structure: Heap
+  approach:
+    - Count how often each tag appears with a hash map.
+    - Walk through the (tag, count) pairs.
+    - Push each pair onto a min-heap ordered by count.
+    - If the heap grows past k, pop the least-used tag.
+    - The k tags left in the heap are the answer.
+  hints:
+    - "First you need the counts. Which structure counts things in O(1) per item?"
+    - "Then it's a 'top k' problem on the counts."
+    - "A min-heap of size k keyed by count keeps the k most frequent."
+  complexity: {time: "O(n log k)", space: "O(n)"}
+  complexity_options:
+    time: ["O(n log k)", "O(n²)", "O(k)", "O(log n)"]
+  solutions:
+    python: |
+      import heapq
+      from collections import Counter
+
+      def trending_tags(tags, k):
+          counts = Counter(tags)
+          heap = []
+          for tag, count in counts.items():
+              heapq.heappush(heap, (count, tag))
+              if len(heap) > k:
+                  heapq.heappop(heap)
+          return [tag for count, tag in heap]
+    java: |
+      public List<String> trendingTags(String[] tags, int k) {
+          Map<String, Integer> counts = new HashMap<>();
+          for (String tag : tags) {
+              counts.merge(tag, 1, Integer::sum);
+          }
+          PriorityQueue<String> heap = new PriorityQueue<>((a, b) -> counts.get(a) - counts.get(b));
+          for (String tag : counts.keySet()) {
+              heap.add(tag);
+              if (heap.size() > k) {
+                  heap.poll();
+              }
+          }
+          return new ArrayList<>(heap);
+      }
+    cpp: |
+      vector<string> trendingTags(vector<string>& tags, int k) {
+          unordered_map<string, int> counts;
+          for (const string& tag : tags) {
+              counts[tag]++;
+          }
+          priority_queue<pair<int, string>, vector<pair<int, string>>, greater<>> heap;
+          for (auto& [tag, count] : counts) {
+              heap.push({count, tag});
+              if ((int)heap.size() > k) {
+                  heap.pop();
+              }
+          }
+          vector<string> result;
+          while (!heap.empty()) {
+              result.push_back(heap.top().second);
+              heap.pop();
+          }
+          return result;
+      }
+  blanks:
+    python: ["Counter(tags)", "(count, tag)", "len(heap) > k"]
+    java: ["counts.merge(tag, 1, Integer::sum);", "counts.get(a) - counts.get(b)", "heap.size() > k"]
+    cpp: ["counts[tag]++;", "{count, tag}", "heap.pop();"]
+  bug:
+    python: {find: "heapq.heappush(heap, (count, tag))", replace: "heapq.heappush(heap, (tag, count))", explain: "Tuples are compared by their first item, so count has to come first."}
+    java: {find: "(a, b) -> counts.get(a) - counts.get(b)", replace: "(a, b) -> counts.get(b) - counts.get(a)", explain: "That's a max-heap, so poll() removes the MOST used tag. Keep a min-heap of size k."}
+    cpp: {find: "priority_queue<pair<int, string>, vector<pair<int, string>>, greater<>> heap;", replace: "priority_queue<pair<int, string>> heap;", explain: "That's a max-heap, so pop() removes the MOST used tag. Keep a min-heap of size k."}
+  io: {returns: sorted}
+  checks:
+    - {args: [["ai", "web", "ai", "game", "web", "ai"], 2], expect: ["ai", "web"]}
+    - {args: [["x"], 1], expect: ["x"]}
+    - {args: [["b", "a", "b", "c", "b", "c"], 1], expect: ["b"]}
+  trace:
+    array: ["ai", "web", "ai", "game", "web", "ai"]
+    frames:
+      - {step: 0, vars: {counts: "{ai: 3, web: 2, game: 1}"}, highlight: [0, 2, 5], note: "Count each tag: ai 3, web 2, game 1."}
+      - {step: 2, vars: {heap: "[(3, ai)]"}, note: "Push (3, ai)."}
+      - {step: 2, vars: {heap: "[(2, web), (3, ai)]"}, note: "Push (2, web)."}
+      - {step: 3, vars: {heap: "[(2, web), (3, ai)]"}, note: "Push (1, game). Size 3 > 2, so pop it straight back out."}
+      - {step: 4, highlight: [0, 1, 2, 4, 5], note: "The answer is ai and web."}
+
+- id: boulder_smash
+  title: Boulder Smash
+  pattern: heap
+  difficulty: Easy
+  similar: {number: 1046, slug: last-stone-weight}
+  statement: >
+    You have a pile of boulders with the given `weights`. Each turn, smash the two heaviest together.
+    If they weigh the same, both are destroyed. Otherwise the lighter one is destroyed and the heavier
+    one's weight becomes the difference. Return the weight of the last boulder, or `0` if none remain.
+  examples:
+    - input: "weights = [4, 10, 3, 6]"
+      output: "3"
+      explain: "10 vs 6 leaves 4. Then 4 vs 4 destroys both, leaving 3."
+    - input: "weights = [5, 5]"
+      output: "0"
+  data_structure: Heap
+  approach:
+    - Put all the weights into a max-heap.
+    - While at least two boulders remain, pop the two heaviest.
+    - If they differ, push the difference back.
+    - Return the last remaining weight, or 0 if the heap is empty.
+  hints:
+    - "Re-sorting after every smash is O(n² log n)."
+    - "You repeatedly need the largest two values, and you keep adding new ones."
+    - "A max-heap. In Python, heapq is a min-heap, so store negated weights."
+  complexity: {time: "O(n log n)", space: "O(n)"}
+  solutions:
+    python: |
+      import heapq
+
+      def boulder_smash(weights):
+          heap = [-w for w in weights]
+          heapq.heapify(heap)
+          while len(heap) > 1:
+              first = -heapq.heappop(heap)
+              second = -heapq.heappop(heap)
+              if first != second:
+                  heapq.heappush(heap, -(first - second))
+          return -heap[0] if heap else 0
+    java: |
+      public int boulderSmash(int[] weights) {
+          PriorityQueue<Integer> heap = new PriorityQueue<>(Collections.reverseOrder());
+          for (int w : weights) {
+              heap.add(w);
+          }
+          while (heap.size() > 1) {
+              int first = heap.poll();
+              int second = heap.poll();
+              if (first != second) {
+                  heap.add(first - second);
+              }
+          }
+          return heap.isEmpty() ? 0 : heap.peek();
+      }
+    cpp: |
+      int boulderSmash(vector<int>& weights) {
+          priority_queue<int> heap(weights.begin(), weights.end());
+          while (heap.size() > 1) {
+              int first = heap.top(); heap.pop();
+              int second = heap.top(); heap.pop();
+              if (first != second) {
+                  heap.push(first - second);
+              }
+          }
+          return heap.empty() ? 0 : heap.top();
+      }
+  blanks:
+    python: ["-w for w in weights", "len(heap) > 1", "-(first - second)"]
+    java: ["Collections.reverseOrder()", "heap.size() > 1", "first - second"]
+    cpp: ["priority_queue<int>", "heap.size() > 1", "first - second"]
+  bug:
+    python: {find: "heapq.heappush(heap, -(first - second))", replace: "heapq.heappush(heap, first - second)", explain: "The heap stores NEGATED weights to act as a max-heap. Pushing a positive number breaks the ordering."}
+    java: {find: "while (heap.size() > 1) {", replace: "while (heap.size() > 0) {", explain: "With one boulder left, the second poll() returns null and the code crashes. Stop when fewer than two remain."}
+    cpp: {find: "while (heap.size() > 1) {", replace: "while (!heap.empty()) {", explain: "With one boulder left there's nothing to smash it against, and the second top() is undefined behaviour."}
+  checks:
+    - {args: [[4, 10, 3, 6]], expect: 3}
+    - {args: [[5, 5]], expect: 0}
+    - {args: [[9]], expect: 9}
+    - {args: [[1, 3]], expect: 2}
+  trace:
+    array: [4, 10, 3, 6]
+    frames:
+      - {step: 0, vars: {heap: "[10, 6, 4, 3]"}, note: "Build a max-heap of all the weights."}
+      - {step: 2, vars: {heap: "[4, 4, 3]"}, highlight: [1, 3], note: "Smash 10 and 6, then push back 10 − 6 = 4."}
+      - {step: 1, vars: {heap: "[3]"}, highlight: [0], note: "Smash 4 and 4: both are destroyed."}
+      - {step: 3, vars: {heap: "[3]"}, highlight: [2], note: "One boulder left. Its weight, 3, is the answer."}

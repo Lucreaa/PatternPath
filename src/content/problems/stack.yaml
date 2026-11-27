@@ -1,0 +1,288 @@
+- id: bracket_check
+  title: Bracket Check
+  pattern: stack
+  difficulty: Easy
+  similar: {number: 20, slug: valid-parentheses}
+  statement: >
+    A config file nests settings using `()`, `[]` and `{}`. Given a string `s` made only of these
+    characters, return `true` if every opening bracket is closed by the same type of bracket, in the
+    correct order.
+  examples:
+    - input: 's = "{[()]}"'
+      output: "true"
+    - input: 's = "([)]"'
+      output: "false"
+      explain: "The ']' arrives while '(' is still the most recent opener."
+    - input: 's = "(("'
+      output: "false"
+  data_structure: Stack
+  approach:
+    - Create an empty stack and a map from each closing bracket to its opener.
+    - Scan the characters left to right.
+    - Push every opening bracket onto the stack.
+    - For a closer, pop the stack; if it was empty or the popped opener doesn't match, return false.
+    - At the end, return true only if the stack is empty.
+  hints:
+    - "Which opener does a closing bracket have to match: the first one, or the most recent one?"
+    - "'Most recent unmatched thing' is exactly what a stack gives you."
+    - "Don't forget openers that are never closed at all."
+  complexity: {time: "O(n)", space: "O(n)"}
+  solutions:
+    python: |
+      def is_balanced(s):
+          pairs = {")": "(", "]": "[", "}": "{"}
+          stack = []
+          for ch in s:
+              if ch in pairs:
+                  if not stack or stack.pop() != pairs[ch]:
+                      return False
+              else:
+                  stack.append(ch)
+          return not stack
+    java: |
+      public boolean isBalanced(String s) {
+          Map<Character, Character> pairs = Map.of(')', '(', ']', '[', '}', '{');
+          Deque<Character> stack = new ArrayDeque<>();
+          for (char ch : s.toCharArray()) {
+              if (pairs.containsKey(ch)) {
+                  char open = pairs.get(ch);
+                  if (stack.isEmpty() || stack.pop() != open) {
+                      return false;
+                  }
+              } else {
+                  stack.push(ch);
+              }
+          }
+          return stack.isEmpty();
+      }
+    cpp: |
+      bool isBalanced(string s) {
+          unordered_map<char, char> pairs = {{')', '('}, {']', '['}, {'}', '{'}};
+          stack<char> st;
+          for (char ch : s) {
+              if (pairs.count(ch)) {
+                  if (st.empty() || st.top() != pairs[ch]) {
+                      return false;
+                  }
+                  st.pop();
+              } else {
+                  st.push(ch);
+              }
+          }
+          return st.empty();
+      }
+  blanks:
+    python: ["stack.pop() != pairs[ch]", "stack.append(ch)", "not stack"]
+    java: ["stack.pop() != open", "stack.push(ch);", "stack.isEmpty()"]
+    cpp: ["st.top() != pairs[ch]", "st.push(ch);", "st.empty()"]
+  bug:
+    python: {find: "return not stack", replace: "return True", explain: "Leftover openers were never closed, so a string like '((' must be false."}
+    java: {find: "return stack.isEmpty();", replace: "return true;", explain: "Leftover openers were never closed, so a string like '((' must be false."}
+    cpp: {find: "return st.empty();", replace: "return true;", explain: "Leftover openers were never closed, so a string like '((' must be false."}
+  checks:
+    - {args: ["{[()]}"], expect: true}
+    - {args: ["([)]"], expect: false}
+    - {args: ["(("], expect: false}
+    - {args: [")"], expect: false}
+  trace:
+    array: ["{", "[", "(", ")", "]", "}"]
+    frames:
+      - {step: 0, vars: {stack: "[]"}, note: "Empty stack."}
+      - {step: 2, pointers: {i: 0}, vars: {stack: "[{]"}, note: "Opener: push it."}
+      - {step: 2, pointers: {i: 2}, vars: {stack: "[{, [, (]"}, note: "All three openers are pushed."}
+      - {step: 3, pointers: {i: 3}, vars: {stack: "[{, []"}, highlight: [2, 3], note: "')' pops '(': a match."}
+      - {step: 3, pointers: {i: 5}, vars: {stack: "[]"}, highlight: [0, 5], note: "']' pops '[', then '}' pops '{'."}
+      - {step: 4, pointers: {i: 5}, vars: {stack: "[]"}, note: "Stack is empty: balanced, so return true."}
+
+- id: taller_ahead
+  title: Taller Ahead
+  pattern: stack
+  difficulty: Medium
+  similar: {number: 739, slug: daily-temperatures}
+  statement: >
+    `heights[i]` is the height of the i-th building along a street, left to right. For each
+    building, return how many buildings to the right you have to move to reach the first one that is
+    strictly taller. Use `0` if there is no taller building to its right.
+  examples:
+    - input: "heights = [3, 1, 4, 2, 5]"
+      output: "[2, 1, 2, 1, 0]"
+    - input: "heights = [5, 4, 3]"
+      output: "[0, 0, 0]"
+  data_structure: Stack
+  approach:
+    - Create an answer array of zeros and an empty stack of indexes.
+    - Walk through the buildings left to right.
+    - While the current building is taller than the building at the top of the stack, pop it and record the distance.
+    - Push the current index onto the stack.
+    - Indexes left on the stack never find a taller building, so they stay 0.
+  hints:
+    - "Scanning right from every building is O(n²)."
+    - "Buildings still waiting for a taller one form a decreasing sequence. Keep them on a stack."
+    - "When a tall building arrives, it answers every shorter building waiting on top of the stack."
+  complexity: {time: "O(n)", space: "O(n)"}
+  solutions:
+    python: |
+      def taller_ahead(heights):
+          answer = [0] * len(heights)
+          stack = []
+          for i, h in enumerate(heights):
+              while stack and heights[stack[-1]] < h:
+                  j = stack.pop()
+                  answer[j] = i - j
+              stack.append(i)
+          return answer
+    java: |
+      public int[] tallerAhead(int[] heights) {
+          int[] answer = new int[heights.length];
+          Deque<Integer> stack = new ArrayDeque<>();
+          for (int i = 0; i < heights.length; i++) {
+              while (!stack.isEmpty() && heights[stack.peek()] < heights[i]) {
+                  int j = stack.pop();
+                  answer[j] = i - j;
+              }
+              stack.push(i);
+          }
+          return answer;
+      }
+    cpp: |
+      vector<int> tallerAhead(vector<int>& heights) {
+          vector<int> answer(heights.size(), 0);
+          stack<int> st;
+          for (int i = 0; i < (int)heights.size(); i++) {
+              while (!st.empty() && heights[st.top()] < heights[i]) {
+                  int j = st.top();
+                  st.pop();
+                  answer[j] = i - j;
+              }
+              st.push(i);
+          }
+          return answer;
+      }
+  blanks:
+    python: ["heights[stack[-1]] < h", "i - j", "stack.append(i)"]
+    java: ["heights[stack.peek()] < heights[i]", "i - j", "stack.push(i);"]
+    cpp: ["heights[st.top()] < heights[i]", "i - j", "st.push(i);"]
+  bug:
+    python: {find: "answer[j] = i - j", replace: "answer[i] = i - j", explain: "The answer belongs to the popped building j, which has just found its taller neighbour."}
+    java: {find: "answer[j] = i - j;", replace: "answer[i] = i - j;", explain: "The answer belongs to the popped building j, which has just found its taller neighbour."}
+    cpp: {find: "answer[j] = i - j;", replace: "answer[i] = i - j;", explain: "The answer belongs to the popped building j, which has just found its taller neighbour."}
+  checks:
+    - {args: [[3, 1, 4, 2, 5]], expect: [2, 1, 2, 1, 0]}
+    - {args: [[5, 4, 3]], expect: [0, 0, 0]}
+    - {args: [[2, 2, 3]], expect: [2, 1, 0]}
+  trace:
+    array: [3, 1, 4, 2, 5]
+    frames:
+      - {step: 3, pointers: {i: 0}, vars: {stack: "[0]", answer: "[0, 0, 0, 0, 0]"}, note: "Push index 0 (height 3)."}
+      - {step: 3, pointers: {i: 1}, vars: {stack: "[0, 1]"}, note: "1 isn't taller than 3, so push it."}
+      - {step: 2, pointers: {i: 2}, vars: {stack: "[0]", answer: "[0, 1, 0, 0, 0]"}, highlight: [1, 2], note: "4 > 1: pop index 1, answer[1] = 2 − 1 = 1."}
+      - {step: 2, pointers: {i: 2}, vars: {stack: "[2]", answer: "[2, 1, 0, 0, 0]"}, highlight: [0, 2], note: "4 > 3: pop index 0, answer[0] = 2. Then push 2."}
+      - {step: 2, pointers: {i: 4}, vars: {stack: "[4]", answer: "[2, 1, 2, 1, 0]"}, highlight: [3, 4], note: "Index 3 was pushed. 5 then pops 3 (distance 1) and 2 (distance 2)."}
+      - {step: 4, pointers: {i: 4}, vars: {answer: "[2, 1, 2, 1, 0]"}, note: "Index 4 is left on the stack and stays 0."}
+
+- id: postfix_calculator
+  title: Postfix Calculator
+  pattern: stack
+  difficulty: Medium
+  similar: {number: 150, slug: evaluate-reverse-polish-notation}
+  statement: >
+    An old calculator takes its input in postfix order: the numbers come first, and each operator
+    applies to the two values computed most recently. Given a list of `tokens` (integers and the
+    operators `+`, `-`, `*`, `/`), return the result. Division truncates toward zero. The input is
+    always valid.
+  examples:
+    - input: 'tokens = ["4", "2", "+", "3", "*"]'
+      output: "18"
+      explain: "(4 + 2) × 3"
+    - input: 'tokens = ["20", "3", "/", "1", "-"]'
+      output: "5"
+      explain: "20 / 3 = 6, then 6 − 1 = 5"
+  data_structure: Stack
+  approach:
+    - Create an empty stack.
+    - Read the tokens left to right.
+    - Push every number onto the stack.
+    - On an operator, pop the right operand, then the left operand, apply the operator and push the result.
+    - The single value left on the stack is the answer.
+  hints:
+    - "Each operator uses the two most recent results. What structure gives you 'most recent' first?"
+    - "Order matters for − and /: the first value you pop is the RIGHT-hand side."
+    - "In Python, int(a / b) truncates toward zero; a // b rounds down, which differs for negatives."
+  complexity: {time: "O(n)", space: "O(n)"}
+  solutions:
+    python: |
+      def postfix_calc(tokens):
+          stack = []
+          for token in tokens:
+              if token in {"+", "-", "*", "/"}:
+                  b = stack.pop()
+                  a = stack.pop()
+                  if token == "+":
+                      stack.append(a + b)
+                  elif token == "-":
+                      stack.append(a - b)
+                  elif token == "*":
+                      stack.append(a * b)
+                  else:
+                      stack.append(int(a / b))
+              else:
+                  stack.append(int(token))
+          return stack[0]
+    java: |
+      public int postfixCalc(String[] tokens) {
+          Set<String> ops = Set.of("+", "-", "*", "/");
+          Deque<Integer> stack = new ArrayDeque<>();
+          for (String token : tokens) {
+              if (ops.contains(token)) {
+                  int b = stack.pop();
+                  int a = stack.pop();
+                  switch (token) {
+                      case "+": stack.push(a + b); break;
+                      case "-": stack.push(a - b); break;
+                      case "*": stack.push(a * b); break;
+                      default: stack.push(a / b);
+                  }
+              } else {
+                  stack.push(Integer.parseInt(token));
+              }
+          }
+          return stack.pop();
+      }
+    cpp: |
+      int postfixCalc(vector<string>& tokens) {
+          stack<int> st;
+          for (const string& token : tokens) {
+              if (token == "+" || token == "-" || token == "*" || token == "/") {
+                  int b = st.top(); st.pop();
+                  int a = st.top(); st.pop();
+                  if (token == "+") st.push(a + b);
+                  else if (token == "-") st.push(a - b);
+                  else if (token == "*") st.push(a * b);
+                  else st.push(a / b);
+              } else {
+                  st.push(stoi(token));
+              }
+          }
+          return st.top();
+      }
+  blanks:
+    python: ["b = stack.pop()", "int(a / b)", "int(token)"]
+    java: ["int b = stack.pop();", "a / b", "Integer.parseInt(token)"]
+    cpp: ["int b = st.top();", "a / b", "stoi(token)"]
+  bug:
+    python: {find: "stack.append(a - b)", replace: "stack.append(b - a)", explain: "The first value popped is the RIGHT operand, so the result is a − b."}
+    java: {find: 'case "-": stack.push(a - b); break;', replace: 'case "-": stack.push(b - a); break;', explain: "The first value popped is the RIGHT operand, so the result is a − b."}
+    cpp: {find: 'else if (token == "-") st.push(a - b);', replace: 'else if (token == "-") st.push(b - a);', explain: "The first value popped is the RIGHT operand, so the result is a − b."}
+  checks:
+    - {args: [["4", "2", "+", "3", "*"]], expect: 18}
+    - {args: [["20", "3", "/", "1", "-"]], expect: 5}
+    - {args: [["7", "-2", "/"]], expect: -3}
+  trace:
+    array: ["4", "2", "+", "3", "*"]
+    frames:
+      - {step: 2, pointers: {i: 0}, vars: {stack: "[4]"}, note: "Push 4."}
+      - {step: 2, pointers: {i: 1}, vars: {stack: "[4, 2]"}, note: "Push 2."}
+      - {step: 3, pointers: {i: 2}, vars: {stack: "[6]"}, highlight: [0, 1, 2], note: "'+' pops 2 (right) and 4 (left), pushes 6."}
+      - {step: 2, pointers: {i: 3}, vars: {stack: "[6, 3]"}, note: "Push 3."}
+      - {step: 3, pointers: {i: 4}, vars: {stack: "[18]"}, highlight: [3, 4], note: "'*' pops 3 and 6, pushes 18."}
+      - {step: 4, pointers: {i: 4}, vars: {stack: "[18]"}, note: "One value left: the answer is 18."}

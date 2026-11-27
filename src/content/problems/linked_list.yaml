@@ -1,0 +1,261 @@
+- id: reverse_train
+  title: Reverse the Train
+  pattern: linked_list
+  difficulty: Easy
+  similar: {number: 206, slug: reverse-linked-list}
+  statement: >
+    A train is stored as a linked list of carriages (each node has `val` and `next`). Reverse the
+    order of the carriages in place and return the new head.
+  examples:
+    - input: "head = 7 → 3 → 9"
+      output: "9 → 3 → 7"
+    - input: "head = (empty)"
+      output: "(empty)"
+  data_structure: Linked list
+  approach:
+    - Start with prev = null and curr = head.
+    - Save curr.next so you don't lose the rest of the train.
+    - Point curr.next back at prev.
+    - Move prev to curr, and curr to the saved next node.
+    - When curr is null, prev is the new head.
+  hints:
+    - "Copying the values into an array works, but you can do it with O(1) extra space."
+    - "Each node only needs its arrow flipped to point at the node before it."
+    - "Before flipping an arrow, save where it used to point."
+  complexity: {time: "O(n)", space: "O(1)"}
+  solutions:
+    python: |
+      def reverse_train(head):
+          prev = None
+          curr = head
+          while curr:
+              nxt = curr.next
+              curr.next = prev
+              prev = curr
+              curr = nxt
+          return prev
+    java: |
+      public ListNode reverseTrain(ListNode head) {
+          ListNode prev = null;
+          ListNode curr = head;
+          while (curr != null) {
+              ListNode next = curr.next;
+              curr.next = prev;
+              prev = curr;
+              curr = next;
+          }
+          return prev;
+      }
+    cpp: |
+      ListNode* reverseTrain(ListNode* head) {
+          ListNode* prev = nullptr;
+          ListNode* curr = head;
+          while (curr) {
+              ListNode* next = curr->next;
+              curr->next = prev;
+              prev = curr;
+              curr = next;
+          }
+          return prev;
+      }
+  blanks:
+    python: ["nxt = curr.next", "curr.next = prev", "prev = curr", "return prev"]
+    java: ["ListNode next = curr.next;", "curr.next = prev;", "prev = curr;", "curr = next;"]
+    cpp: ["ListNode* next = curr->next;", "curr->next = prev;", "prev = curr;", "curr = next;"]
+  bug:
+    python: {find: "curr = nxt", replace: "curr = curr.next", explain: "curr.next was just pointed back at prev, so following it walks backwards. Use the saved next node."}
+    java: {find: "curr = next;", replace: "curr = curr.next;", explain: "curr.next was just pointed back at prev, so following it walks backwards. Use the saved next node."}
+    cpp: {find: "curr = next;", replace: "curr = curr->next;", explain: "curr->next was just pointed back at prev, so following it walks backwards. Use the saved next node."}
+  io: {args: [linked], returns: linked}
+  checks:
+    - {args: [[7, 3, 9]], expect: [9, 3, 7]}
+    - {args: [[]], expect: []}
+    - {args: [[1]], expect: [1]}
+  trace:
+    array: [7, 3, 9]
+    frames:
+      - {step: 0, pointers: {curr: 0}, vars: {prev: "null", list: "7 → 3 → 9"}, note: "prev starts as null."}
+      - {step: 3, pointers: {prev: 0, curr: 1}, vars: {reversed: "7 → null"}, note: "7 now points to null. Advance."}
+      - {step: 3, pointers: {prev: 1, curr: 2}, vars: {reversed: "3 → 7 → null"}, note: "3 now points back to 7."}
+      - {step: 3, pointers: {prev: 2}, vars: {reversed: "9 → 3 → 7 → null"}, note: "9 points back to 3. curr is now null."}
+      - {step: 4, pointers: {prev: 2}, highlight: [2], note: "Return prev: 9 → 3 → 7."}
+
+- id: merge_queues
+  title: Merge the Queues
+  pattern: linked_list
+  difficulty: Easy
+  similar: {number: 21, slug: merge-two-sorted-lists}
+  statement: >
+    Two checkout queues are linked lists, each sorted by ticket number. Splice them into a single
+    sorted list, reusing the existing nodes, and return its head.
+  examples:
+    - input: "a = 1 → 4 → 6, b = 2 → 3 → 7"
+      output: "1 → 2 → 3 → 4 → 6 → 7"
+    - input: "a = (empty), b = 5"
+      output: "5"
+  data_structure: Linked list
+  approach:
+    - Create a dummy node and a tail pointer that starts at it.
+    - While both lists have nodes, compare their heads.
+    - Attach the smaller node to tail and advance that list.
+    - Move tail forward to the node you just attached.
+    - Attach whatever is left of the other list, then return dummy.next.
+  hints:
+    - "The smallest remaining ticket is always at the front of one of the two lists."
+    - "A dummy head node saves you from special-casing the first node."
+    - "When one list runs out, the rest of the other list is already sorted."
+  complexity: {time: "O(n + m)", space: "O(1)"}
+  complexity_options:
+    time: ["O(n + m)", "O(n · m)", "O((n + m) log(n + m))", "O(log n)"]
+  solutions:
+    python: |
+      def merge_queues(a, b):
+          dummy = ListNode(0)
+          tail = dummy
+          while a and b:
+              if a.val <= b.val:
+                  tail.next = a
+                  a = a.next
+              else:
+                  tail.next = b
+                  b = b.next
+              tail = tail.next
+          tail.next = a or b
+          return dummy.next
+    java: |
+      public ListNode mergeQueues(ListNode a, ListNode b) {
+          ListNode dummy = new ListNode(0);
+          ListNode tail = dummy;
+          while (a != null && b != null) {
+              if (a.val <= b.val) {
+                  tail.next = a;
+                  a = a.next;
+              } else {
+                  tail.next = b;
+                  b = b.next;
+              }
+              tail = tail.next;
+          }
+          tail.next = (a != null) ? a : b;
+          return dummy.next;
+      }
+    cpp: |
+      ListNode* mergeQueues(ListNode* a, ListNode* b) {
+          ListNode dummy(0);
+          ListNode* tail = &dummy;
+          while (a && b) {
+              if (a->val <= b->val) {
+                  tail->next = a;
+                  a = a->next;
+              } else {
+                  tail->next = b;
+                  b = b->next;
+              }
+              tail = tail->next;
+          }
+          tail->next = a ? a : b;
+          return dummy.next;
+      }
+  blanks:
+    python: ["a.val <= b.val", "tail = tail.next", "a or b", "dummy.next"]
+    java: ["a.val <= b.val", "tail = tail.next;", {answer: "(a != null) ? a : b", accept: ["a != null ? a : b"]}, "dummy.next"]
+    cpp: ["a->val <= b->val", "tail = tail->next;", {answer: "a ? a : b", accept: ["a != nullptr ? a : b", "(a != nullptr) ? a : b"]}, "dummy.next"]
+  bug:
+    python: {find: "tail.next = a or b", replace: "tail.next = None", explain: "One list can still have nodes left. They're already sorted, so attach them."}
+    java: {find: "tail.next = (a != null) ? a : b;", replace: "tail.next = null;", explain: "One list can still have nodes left. They're already sorted, so attach them."}
+    cpp: {find: "tail->next = a ? a : b;", replace: "tail->next = nullptr;", explain: "One list can still have nodes left. They're already sorted, so attach them."}
+  io: {args: [linked, linked], returns: linked}
+  checks:
+    - {args: [[1, 4, 6], [2, 3, 7]], expect: [1, 2, 3, 4, 6, 7]}
+    - {args: [[], [5]], expect: [5]}
+    - {args: [[], []], expect: []}
+  trace:
+    array: [1, 2, 3, 4, 6, 7]
+    frames:
+      - {step: 0, vars: {a: "1 → 4 → 6", b: "2 → 3 → 7"}, note: "The cells show the merged result as it's built."}
+      - {step: 2, vars: {a: "4 → 6", b: "2 → 3 → 7"}, highlight: [0], note: "1 ≤ 2: attach 1 from a."}
+      - {step: 2, vars: {a: "4 → 6", b: "7"}, highlight: [0, 1, 2], note: "2 and 3 from b are both smaller than 4."}
+      - {step: 2, vars: {a: "null", b: "7"}, highlight: [0, 1, 2, 3, 4], note: "4 and 6 from a are smaller than 7."}
+      - {step: 4, vars: {a: "null", b: "7"}, highlight: [0, 1, 2, 3, 4, 5], note: "a is empty: attach the rest of b. Done."}
+
+- id: loop_detector
+  title: Loop Detector
+  pattern: linked_list
+  difficulty: Easy
+  similar: {number: 141, slug: linked-list-cycle}
+  statement: >
+    A playlist is a linked list of songs. A bug may have made the last song point back to an earlier
+    song, so the playlist repeats forever. Given the head, return `true` if the list contains a loop.
+    Use only O(1) extra memory.
+  examples:
+    - input: "3 → 8 → 5 → 1, and 1 points back to 8"
+      output: "true"
+    - input: "3 → 8 → 5"
+      output: "false"
+  data_structure: Linked list
+  approach:
+    - Start a slow pointer and a fast pointer at the head.
+    - While fast and fast.next exist, move slow one step and fast two steps.
+    - If slow and fast land on the same node, there is a loop.
+    - If fast runs off the end of the list, there is no loop.
+  hints:
+    - "A set of visited nodes works, but uses O(n) memory."
+    - "Think of two runners on a circular track running at different speeds."
+    - "Inside a loop, the fast pointer gains one node per step, so it must catch the slow one."
+  complexity: {time: "O(n)", space: "O(1)"}
+  solutions:
+    python: |
+      def has_loop(head):
+          slow = fast = head
+          while fast and fast.next:
+              slow = slow.next
+              fast = fast.next.next
+              if slow is fast:
+                  return True
+          return False
+    java: |
+      public boolean hasLoop(ListNode head) {
+          ListNode slow = head, fast = head;
+          while (fast != null && fast.next != null) {
+              slow = slow.next;
+              fast = fast.next.next;
+              if (slow == fast) {
+                  return true;
+              }
+          }
+          return false;
+      }
+    cpp: |
+      bool hasLoop(ListNode* head) {
+          ListNode* slow = head;
+          ListNode* fast = head;
+          while (fast && fast->next) {
+              slow = slow->next;
+              fast = fast->next->next;
+              if (slow == fast) {
+                  return true;
+              }
+          }
+          return false;
+      }
+  blanks:
+    python: ["fast and fast.next", "slow.next", "fast.next.next", {answer: "slow is fast", accept: ["slow == fast"]}]
+    java: ["fast != null && fast.next != null", "fast.next.next", "slow == fast"]
+    cpp: [{answer: "fast && fast->next", accept: ["fast != nullptr && fast->next != nullptr"]}, "fast->next->next", "slow == fast"]
+  bug:
+    python: {find: "fast = fast.next.next", replace: "fast = fast.next", explain: "If both pointers move one step, they stay the same distance apart forever. Fast must move two."}
+    java: {find: "fast = fast.next.next;", replace: "fast = fast.next;", explain: "If both pointers move one step, they stay the same distance apart forever. Fast must move two."}
+    cpp: {find: "fast = fast->next->next;", replace: "fast = fast->next;", explain: "If both pointers move one step, they stay the same distance apart forever. Fast must move two."}
+  io: {args: [cycle], returns: plain}
+  checks:
+    - {args: [{vals: [3, 8, 5, 1], pos: 1}], expect: true}
+    - {args: [{vals: [3, 8, 5], pos: -1}], expect: false}
+    - {args: [{vals: [1], pos: -1}], expect: false}
+    - {args: [{vals: [1, 2], pos: 0}], expect: true}
+  trace:
+    array: [3, 8, 5, 1]
+    frames:
+      - {step: 0, pointers: {slow: 0, fast: 0}, vars: {loop: "1 → back to 8"}, note: "Both pointers start at the head."}
+      - {step: 1, pointers: {slow: 1, fast: 2}, note: "slow moves 1 step, fast moves 2."}
+      - {step: 1, pointers: {slow: 2, fast: 1}, note: "fast went 5 → 1 → 8, around the loop."}
+      - {step: 2, pointers: {slow: 3, fast: 3}, highlight: [3], note: "Both land on node 1: there's a loop."}

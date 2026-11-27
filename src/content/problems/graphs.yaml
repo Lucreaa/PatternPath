@@ -1,0 +1,397 @@
+- id: forest_patches
+  title: Forest Patches
+  pattern: graphs
+  difficulty: Medium
+  similar: {number: 200, slug: number-of-islands}
+  statement: >
+    A satellite map is a grid of characters where `T` is a tree and `.` is open ground. Trees that
+    touch horizontally or vertically belong to the same forest patch. Return the number of separate
+    forest patches. (You may modify the grid.)
+  examples:
+    - input: 'grid = ["TT..", "T..T", "..TT"]'
+      output: "2"
+    - input: 'grid = ["...."]'
+      output: "0"
+  data_structure: Graph
+  approach:
+    - Scan every cell of the grid.
+    - When you find a tree that hasn't been visited, you've found a new patch, so count it.
+    - Flood-fill from that cell with DFS, marking every connected tree as visited (turn it into '.').
+    - The DFS moves up, down, left and right, stopping at the edges and at open ground.
+    - The count after the full scan is the answer.
+  hints:
+    - "Treat each tree cell as a node, with edges to its 4 neighbours."
+    - "Counting patches means counting connected components."
+    - "Each time you start a new search from an unvisited tree, that's one more patch."
+  complexity: {time: "O(m · n)", space: "O(m · n)"}
+  complexity_options:
+    time: ["O(m + n)", "O(m · n)", "O((m · n)²)", "O(log(m · n))"]
+    space: ["O(1)", "O(m + n)", "O(m · n)", "O(log n)"]
+  solutions:
+    python: |
+      def forest_patches(grid):
+          rows, cols = len(grid), len(grid[0])
+
+          def sink(r, c):
+              if r < 0 or r >= rows or c < 0 or c >= cols or grid[r][c] != "T":
+                  return
+              grid[r][c] = "."
+              sink(r + 1, c)
+              sink(r - 1, c)
+              sink(r, c + 1)
+              sink(r, c - 1)
+
+          count = 0
+          for r in range(rows):
+              for c in range(cols):
+                  if grid[r][c] == "T":
+                      count += 1
+                      sink(r, c)
+          return count
+    java: |
+      public int forestPatches(char[][] grid) {
+          int count = 0;
+          for (int r = 0; r < grid.length; r++) {
+              for (int c = 0; c < grid[0].length; c++) {
+                  if (grid[r][c] == 'T') {
+                      count++;
+                      sink(grid, r, c);
+                  }
+              }
+          }
+          return count;
+      }
+
+      private void sink(char[][] grid, int r, int c) {
+          if (r < 0 || r >= grid.length || c < 0 || c >= grid[0].length || grid[r][c] != 'T') {
+              return;
+          }
+          grid[r][c] = '.';
+          sink(grid, r + 1, c);
+          sink(grid, r - 1, c);
+          sink(grid, r, c + 1);
+          sink(grid, r, c - 1);
+      }
+    cpp: |
+      void sink(vector<vector<char>>& grid, int r, int c) {
+          if (r < 0 || r >= (int)grid.size() || c < 0 || c >= (int)grid[0].size() || grid[r][c] != 'T') {
+              return;
+          }
+          grid[r][c] = '.';
+          sink(grid, r + 1, c);
+          sink(grid, r - 1, c);
+          sink(grid, r, c + 1);
+          sink(grid, r, c - 1);
+      }
+
+      int forestPatches(vector<vector<char>>& grid) {
+          int count = 0;
+          for (int r = 0; r < (int)grid.size(); r++) {
+              for (int c = 0; c < (int)grid[0].size(); c++) {
+                  if (grid[r][c] == 'T') {
+                      count++;
+                      sink(grid, r, c);
+                  }
+              }
+          }
+          return count;
+      }
+  blanks:
+    python: ['grid[r][c] = "."', "sink(r + 1, c)", "count += 1"]
+    java: ["grid[r][c] == 'T'", {answer: "count++;", accept: ["count += 1;", "++count;"]}, "grid[r][c] = '.';"]
+    cpp: ["grid[r][c] = '.';", "sink(grid, r + 1, c);", {answer: "count++;", accept: ["count += 1;", "++count;"]}]
+  bug:
+    python: {find: "sink(r - 1, c)", replace: "sink(r - 1, c - 1)", explain: "Only up/down/left/right count. (r − 1, c − 1) is a diagonal, and the cell above is never explored."}
+    java: {find: "sink(grid, r - 1, c);", replace: "sink(grid, r - 1, c - 1);", explain: "Only up/down/left/right count. (r − 1, c − 1) is a diagonal, and the cell above is never explored."}
+    cpp: {find: "sink(grid, r - 1, c);", replace: "sink(grid, r - 1, c - 1);", explain: "Only up/down/left/right count. (r − 1, c − 1) is a diagonal, and the cell above is never explored."}
+  io: {args: [grid]}
+  checks:
+    - {args: [["TT..", "T..T", "..TT"]], expect: 2}
+    - {args: [["...."]], expect: 0}
+    - {args: [["T.T", ".T.", "T.T"]], expect: 5}
+    - {args: [[".T", "TT"]], expect: 1}
+  trace:
+    array: ["TT..", "T..T", "..TT"]
+    frames:
+      - {step: 0, pointers: {r: 0}, vars: {count: 0}, note: "Each cell is one row of the map. Scan from the top-left."}
+      - {step: 1, pointers: {r: 0}, vars: {count: 1}, highlight: [0], note: "(0, 0) is an unvisited tree: patch #1."}
+      - {step: 2, pointers: {r: 1}, vars: {count: 1}, highlight: [0, 1], note: "DFS sinks (0, 1) and (1, 0) too. That whole patch is now open ground."}
+      - {step: 1, pointers: {r: 1}, vars: {count: 2}, highlight: [1, 2], note: "(1, 3) is an unvisited tree: patch #2. DFS sinks (2, 3) and (2, 2)."}
+      - {step: 4, pointers: {r: 2}, vars: {count: 2}, note: "Scan finished: 2 patches."}
+
+- id: module_order
+  title: Module Prerequisites
+  pattern: graphs
+  difficulty: Medium
+  similar: {number: 207, slug: course-schedule}
+  statement: >
+    A degree has `n` modules labelled `0` to `n − 1`. Each entry `[a, b]` in `prereqs` means you must
+    pass module `b` before taking module `a`. Return `true` if it's possible to complete every
+    module.
+  examples:
+    - input: "n = 3, prereqs = [[1, 0], [2, 1]]"
+      output: "true"
+      explain: "Take 0, then 1, then 2."
+    - input: "n = 2, prereqs = [[0, 1], [1, 0]]"
+      output: "false"
+      explain: "Each module needs the other one first."
+  data_structure: Graph
+  approach:
+    - Build an adjacency list (b → a) and count each module's unmet prerequisites (its in-degree).
+    - Put every module with in-degree 0 into a queue.
+    - Take a module from the queue, count it as done, and lower the in-degree of every module it unlocks.
+    - Whenever a module's in-degree drops to 0, add it to the queue.
+    - If the number of modules taken equals n, there's no cycle, so return true.
+  hints:
+    - "Draw modules as nodes and prerequisites as arrows. When is it impossible?"
+    - "It's impossible exactly when the arrows form a cycle."
+    - "Topological sort (Kahn's algorithm): repeatedly take modules with no unmet prerequisites."
+  complexity: {time: "O(V + E)", space: "O(V + E)"}
+  complexity_options:
+    time: ["O(V)", "O(V + E)", "O(V · E)", "O(E log V)"]
+    space: ["O(1)", "O(V)", "O(V + E)", "O(V²)"]
+  solutions:
+    python: |
+      from collections import deque
+
+      def can_finish(n, prereqs):
+          unlocks = [[] for _ in range(n)]
+          indegree = [0] * n
+          for a, b in prereqs:
+              unlocks[b].append(a)
+              indegree[a] += 1
+          queue = deque(i for i in range(n) if indegree[i] == 0)
+          taken = 0
+          while queue:
+              current = queue.popleft()
+              taken += 1
+              for nxt in unlocks[current]:
+                  indegree[nxt] -= 1
+                  if indegree[nxt] == 0:
+                      queue.append(nxt)
+          return taken == n
+    java: |
+      public boolean canFinish(int n, int[][] prereqs) {
+          List<List<Integer>> unlocks = new ArrayList<>();
+          for (int i = 0; i < n; i++) {
+              unlocks.add(new ArrayList<>());
+          }
+          int[] indegree = new int[n];
+          for (int[] p : prereqs) {
+              unlocks.get(p[1]).add(p[0]);
+              indegree[p[0]]++;
+          }
+          Queue<Integer> queue = new ArrayDeque<>();
+          for (int i = 0; i < n; i++) {
+              if (indegree[i] == 0) {
+                  queue.add(i);
+              }
+          }
+          int taken = 0;
+          while (!queue.isEmpty()) {
+              int current = queue.poll();
+              taken++;
+              for (int next : unlocks.get(current)) {
+                  if (--indegree[next] == 0) {
+                      queue.add(next);
+                  }
+              }
+          }
+          return taken == n;
+      }
+    cpp: |
+      bool canFinish(int n, vector<vector<int>>& prereqs) {
+          vector<vector<int>> unlocks(n);
+          vector<int> indegree(n, 0);
+          for (auto& p : prereqs) {
+              unlocks[p[1]].push_back(p[0]);
+              indegree[p[0]]++;
+          }
+          queue<int> q;
+          for (int i = 0; i < n; i++) {
+              if (indegree[i] == 0) {
+                  q.push(i);
+              }
+          }
+          int taken = 0;
+          while (!q.empty()) {
+              int current = q.front();
+              q.pop();
+              taken++;
+              for (int next : unlocks[current]) {
+                  if (--indegree[next] == 0) {
+                      q.push(next);
+                  }
+              }
+          }
+          return taken == n;
+      }
+  blanks:
+    python: ["unlocks[b].append(a)", "indegree[a] += 1", "indegree[i] == 0", "taken == n"]
+    java: ["unlocks.get(p[1]).add(p[0]);", "indegree[p[0]]++;", "--indegree[next] == 0", "taken == n"]
+    cpp: ["unlocks[p[1]].push_back(p[0]);", "indegree[p[0]]++;", "--indegree[next] == 0", "taken == n"]
+  bug:
+    python: {find: "return taken == n", replace: "return taken > 0", explain: "Modules stuck in a cycle never reach in-degree 0, so they're never taken. Only taken == n proves everything can be finished."}
+    java: {find: "return taken == n;", replace: "return taken > 0;", explain: "Modules stuck in a cycle never reach in-degree 0, so they're never taken. Only taken == n proves everything can be finished."}
+    cpp: {find: "return taken == n;", replace: "return taken > 0;", explain: "Modules stuck in a cycle never reach in-degree 0, so they're never taken. Only taken == n proves everything can be finished."}
+  checks:
+    - {args: [3, [[1, 0], [2, 1]]], expect: true}
+    - {args: [2, [[0, 1], [1, 0]]], expect: false}
+    - {args: [4, []], expect: true}
+    - {args: [3, [[0, 1], [1, 2], [2, 1]]], expect: false}
+  trace:
+    array: [0, 1, 2]
+    frames:
+      - {step: 0, vars: {indegree: "[0, 1, 1]", unlocks: "0 → 1, 1 → 2"}, note: "The cells are the modules. 1 needs 0, and 2 needs 1."}
+      - {step: 1, pointers: {take: 0}, vars: {queue: "[0]"}, highlight: [0], note: "Only module 0 has no prerequisites."}
+      - {step: 3, pointers: {take: 0}, vars: {indegree: "[0, 0, 1]", queue: "[1]", taken: 1}, highlight: [0, 1], note: "Take 0. Module 1 now has no unmet prerequisites."}
+      - {step: 3, pointers: {take: 1}, vars: {indegree: "[0, 0, 0]", queue: "[2]", taken: 2}, highlight: [0, 1, 2], note: "Take 1. Module 2 is unlocked."}
+      - {step: 4, pointers: {take: 2}, vars: {taken: 3}, note: "Take 2. taken = 3 = n, so it's possible."}
+
+- id: virus_spread
+  title: Virus Spread
+  pattern: graphs
+  difficulty: Medium
+  similar: {number: 994, slug: rotting-oranges}
+  statement: >
+    A server room is a grid where `0` is an empty rack, `1` is a healthy server and `2` is an
+    infected server. Every minute, each infected server infects the healthy servers directly above,
+    below, left and right of it. Return the number of minutes until no healthy servers remain, or
+    `-1` if some can never be infected.
+  examples:
+    - input: "grid = [[2, 1, 0], [0, 1, 1], [0, 0, 1]]"
+      output: "4"
+    - input: "grid = [[1, 0, 2]]"
+      output: "-1"
+      explain: "The empty rack in the middle blocks the spread."
+    - input: "grid = [[0, 2]]"
+      output: "0"
+  data_structure: Queue
+  approach:
+    - Put every infected server in a queue and count the healthy ones.
+    - Process the queue one minute (one BFS level) at a time.
+    - Each infected server infects its healthy neighbours; mark them infected and add them to the queue.
+    - After each level, add one minute.
+    - If healthy servers remain at the end, return −1; otherwise return the minutes.
+  hints:
+    - "Infection spreads outward from every infected server at once, one ring per minute."
+    - "That's breadth-first search starting from ALL the infected servers together."
+    - "Count the healthy servers up front so you can tell at the end whether any were unreachable."
+  complexity: {time: "O(m · n)", space: "O(m · n)"}
+  complexity_options:
+    time: ["O(m + n)", "O(m · n)", "O((m · n)²)", "O(log(m · n))"]
+    space: ["O(1)", "O(m + n)", "O(m · n)", "O(log n)"]
+  solutions:
+    python: |
+      from collections import deque
+
+      def virus_spread(grid):
+          rows, cols = len(grid), len(grid[0])
+          queue = deque()
+          healthy = 0
+          for r in range(rows):
+              for c in range(cols):
+                  if grid[r][c] == 2:
+                      queue.append((r, c))
+                  elif grid[r][c] == 1:
+                      healthy += 1
+          minutes = 0
+          while queue and healthy > 0:
+              for _ in range(len(queue)):
+                  r, c = queue.popleft()
+                  for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                      nr, nc = r + dr, c + dc
+                      if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] == 1:
+                          grid[nr][nc] = 2
+                          healthy -= 1
+                          queue.append((nr, nc))
+              minutes += 1
+          return minutes if healthy == 0 else -1
+    java: |
+      public int virusSpread(int[][] grid) {
+          int rows = grid.length, cols = grid[0].length;
+          Queue<int[]> queue = new ArrayDeque<>();
+          int healthy = 0;
+          for (int r = 0; r < rows; r++) {
+              for (int c = 0; c < cols; c++) {
+                  if (grid[r][c] == 2) {
+                      queue.add(new int[]{r, c});
+                  } else if (grid[r][c] == 1) {
+                      healthy++;
+                  }
+              }
+          }
+          int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+          int minutes = 0;
+          while (!queue.isEmpty() && healthy > 0) {
+              int size = queue.size();
+              for (int i = 0; i < size; i++) {
+                  int[] cell = queue.poll();
+                  for (int[] d : dirs) {
+                      int nr = cell[0] + d[0], nc = cell[1] + d[1];
+                      if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && grid[nr][nc] == 1) {
+                          grid[nr][nc] = 2;
+                          healthy--;
+                          queue.add(new int[]{nr, nc});
+                      }
+                  }
+              }
+              minutes++;
+          }
+          return healthy == 0 ? minutes : -1;
+      }
+    cpp: |
+      int virusSpread(vector<vector<int>>& grid) {
+          int rows = grid.size(), cols = grid[0].size();
+          queue<pair<int, int>> q;
+          int healthy = 0;
+          for (int r = 0; r < rows; r++) {
+              for (int c = 0; c < cols; c++) {
+                  if (grid[r][c] == 2) {
+                      q.push({r, c});
+                  } else if (grid[r][c] == 1) {
+                      healthy++;
+                  }
+              }
+          }
+          int dirs[4][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+          int minutes = 0;
+          while (!q.empty() && healthy > 0) {
+              int size = q.size();
+              for (int i = 0; i < size; i++) {
+                  auto [r, c] = q.front();
+                  q.pop();
+                  for (auto& d : dirs) {
+                      int nr = r + d[0], nc = c + d[1];
+                      if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && grid[nr][nc] == 1) {
+                          grid[nr][nc] = 2;
+                          healthy--;
+                          q.push({nr, nc});
+                      }
+                  }
+              }
+              minutes++;
+          }
+          return healthy == 0 ? minutes : -1;
+      }
+  blanks:
+    python: ["grid[r][c] == 2", "grid[nr][nc] == 1", "grid[nr][nc] = 2", "minutes += 1"]
+    java: ["queue.add(new int[]{r, c});", "grid[nr][nc] == 1", "grid[nr][nc] = 2;", {answer: "minutes++;", accept: ["minutes += 1;", "++minutes;"]}]
+    cpp: ["q.push({r, c});", "grid[nr][nc] == 1", "grid[nr][nc] = 2;", {answer: "minutes++;", accept: ["minutes += 1;", "++minutes;"]}]
+  bug:
+    python: {find: "grid[nr][nc] = 2", replace: "grid[r][c] = 2", explain: "It's the NEIGHBOUR that gets infected. Otherwise it stays 'healthy' and is counted and queued again."}
+    java: {find: "grid[nr][nc] = 2;", replace: "grid[r][c] = 2;", explain: "It's the NEIGHBOUR that gets infected. Otherwise it stays 'healthy' and is counted and queued again."}
+    cpp: {find: "grid[nr][nc] = 2;", replace: "grid[r][c] = 2;", explain: "It's the NEIGHBOUR that gets infected. Otherwise it stays 'healthy' and is counted and queued again."}
+  checks:
+    - {args: [[[2, 1, 0], [0, 1, 1], [0, 0, 1]]], expect: 4}
+    - {args: [[[1, 0, 2]]], expect: -1}
+    - {args: [[[0, 2]]], expect: 0}
+    - {args: [[[2, 1, 1], [1, 1, 1]]], expect: 3}
+  trace:
+    array: ["2 1 0", "0 1 1", "0 0 1"]
+    frames:
+      - {step: 0, pointers: {row: 0}, vars: {queue: "[(0, 0)]", healthy: 4, minutes: 0}, highlight: [0], note: "Each cell is one row. One infected server, four healthy ones."}
+      - {step: 3, pointers: {row: 0}, vars: {healthy: 3, minutes: 1}, highlight: [0], note: "Minute 1: (0, 1) is infected."}
+      - {step: 3, pointers: {row: 1}, vars: {healthy: 2, minutes: 2}, highlight: [1], note: "Minute 2: (1, 1)."}
+      - {step: 3, pointers: {row: 1}, vars: {healthy: 1, minutes: 3}, highlight: [1], note: "Minute 3: (1, 2)."}
+      - {step: 4, pointers: {row: 2}, vars: {healthy: 0, minutes: 4}, highlight: [2], note: "Minute 4: (2, 2). No healthy servers left, so the answer is 4."}

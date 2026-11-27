@@ -1,0 +1,257 @@
+# Skill-tree patterns. `pos` is [column, row] on the map. `requires` lists prerequisite pattern ids.
+# `signals` are the cues in a problem statement that hint at this pattern.
+
+- id: arrays_hashing
+  name: Arrays & Hashing
+  icon: TAG
+  pos: [2, 0]
+  requires: []
+  summary: Trade memory for speed. A hash map or set turns "have I seen this before?" into an O(1) check.
+  signals:
+    - "Find a pair / complement that adds to a target (unsorted input)"
+    - "Detect duplicates or count how often things appear"
+    - "Group items that share some property (same letters, same key)"
+    - "A brute force would compare every pair: O(n²)"
+  meaning: >
+    If you'd naturally write a nested loop to "look something up", replace the inner loop with
+    a hash map/set lookup. Ask: what do I need to remember about elements I've already passed?
+  data_structures: [Hash map, Hash set, Array]
+  flashcards:
+    - front: "Unsorted array + 'find two values that sum to X'"
+      back: "Hash map of value → index. For each value, check if (X − value) is already stored."
+    - front: "'Does any value appear more than once?'"
+      back: "Hash set. Return true the moment you try to add something already in it."
+    - front: "'Group words that are rearrangements of each other'"
+      back: "Hash map keyed by a canonical form (sorted letters or a 26-letter count)."
+
+- id: two_pointers
+  name: Two Pointers
+  icon: SWAP_HORIZ
+  pos: [1, 1]
+  requires: [arrays_hashing]
+  summary: Two indexes moving through the data (often from both ends) let you skip work a nested loop would repeat.
+  signals:
+    - "Input is sorted (or sorting it is allowed)"
+    - "Compare elements from both ends (palindromes, mirrored checks)"
+    - "Find a pair/triple meeting a condition"
+    - "Maximise/minimise something that depends on two positions"
+  meaning: >
+    Start pointers at the ends (or both at the start). Each step, move the pointer whose move can
+    still improve the answer, so every pair you skip is provably useless. Usually O(n) time, O(1) space.
+  data_structures: [Array, String]
+  flashcards:
+    - front: "Sorted array + 'find a pair summing to X'"
+      back: "Left/right pointers. Sum too small → move left up. Too big → move right down."
+    - front: "'Is this string the same forwards and backwards?'"
+      back: "Pointers at both ends, walk inwards comparing characters."
+    - front: "'Two walls, maximise water held between them'"
+      back: "Pointers at both ends; always move the shorter wall inward."
+
+- id: stack
+  name: Stack
+  icon: LAYERS
+  pos: [3, 1]
+  requires: [arrays_hashing]
+  summary: Last-in, first-out. Perfect for matching pairs and for "the next greater/smaller element".
+  signals:
+    - "Matching brackets / nested structure"
+    - "Evaluate an expression"
+    - "'Next greater element' or 'how many days until warmer'"
+    - "Undo / backtrack to the most recent thing"
+  meaning: >
+    When the most recent unresolved item is the one you need next, push it on a stack. A
+    *monotonic* stack (kept increasing or decreasing) answers "next greater/smaller" in O(n).
+  data_structures: [Stack]
+  flashcards:
+    - front: "'Are the brackets balanced?'"
+      back: "Push openers; on a closer, pop and check it matches. Valid if the stack ends empty."
+    - front: "'For each day, how long until a higher value?'"
+      back: "Monotonic decreasing stack of indexes; pop while the current value is higher."
+
+- id: sliding_window
+  name: Sliding Window
+  icon: VIEW_WEEK
+  pos: [0, 2]
+  requires: [two_pointers]
+  summary: A contiguous range [left, right] that grows and shrinks, updating its state incrementally.
+  signals:
+    - "Contiguous subarray / substring"
+    - "Longest / shortest / maximum over a range"
+    - "'At most k', 'without repeating', 'exactly k consecutive'"
+    - "Buy low then sell later (best range in time order)"
+  meaning: >
+    Expand `right` every step. When the window breaks a rule, shrink from `left` until it's valid
+    again. Keep running totals or a set/map of what's inside, so you never recompute the window.
+  data_structures: [Hash set, Hash map, Array]
+  flashcards:
+    - front: "'Longest substring with no repeated characters'"
+      back: "Variable window + set. On a repeat, shrink from the left until it's gone."
+    - front: "'Max sum of any k consecutive values'"
+      back: "Fixed window of size k: add the new right element, subtract the one leaving on the left."
+    - front: "'Best profit from one buy then one later sell'"
+      back: "Window from the cheapest day so far to today; move left whenever a cheaper day appears."
+
+- id: binary_search
+  name: Binary Search
+  icon: SEARCH
+  pos: [1, 2]
+  requires: [two_pointers]
+  summary: Halve the search space each step. Works on sorted data, or on any yes/no answer that flips once.
+  signals:
+    - "Sorted input and the target needs O(log n)"
+    - "'Minimum x such that condition holds' (search on the answer)"
+    - "Rotated sorted array"
+  meaning: >
+    Keep `lo` and `hi` bounds; check `mid`; throw away the half that can't contain the answer.
+    If the input isn't sorted but answers are monotonic (too small → OK), binary search the answer.
+  data_structures: [Array]
+  flashcards:
+    - front: "'Smallest speed / capacity that finishes in time'"
+      back: "Binary search on the answer: check(mid) is monotonic."
+    - front: "Sorted + rotated array, find a value"
+      back: "Binary search; one half is always sorted, so check whether the target lies in it."
+
+- id: linked_list
+  name: Linked List
+  icon: LINK
+  pos: [2, 2]
+  requires: [two_pointers]
+  summary: Pointer manipulation. Dummy heads, fast/slow pointers and in-place reversal.
+  signals:
+    - "Reverse / reorder nodes"
+    - "Detect a cycle or find the middle"
+    - "Merge sorted lists"
+    - "Remove the n-th node from the end"
+  meaning: >
+    Draw the nodes. Use a dummy head to avoid edge cases, fast/slow pointers for middle or cycle,
+    and keep `prev`, `curr`, `next` when reversing.
+  data_structures: [Linked list]
+  flashcards:
+    - front: "'Does this list loop back on itself?'"
+      back: "Fast (2 steps) and slow (1 step) pointers. They meet if there is a cycle."
+    - front: "'Reverse the list in place'"
+      back: "prev = None; for each node: save next, point node back to prev, advance."
+
+- id: trees
+  name: Trees
+  icon: ACCOUNT_TREE
+  pos: [2, 3]
+  requires: [binary_search, linked_list]
+  summary: Recursion on left/right subtrees (DFS) or level by level with a queue (BFS).
+  signals:
+    - "Binary tree / BST in the input"
+    - "Depth, height, diameter, path sums"
+    - "Level-order output"
+    - "Validate BST, lowest common ancestor"
+  meaning: >
+    Ask: "if I knew the answer for the left and right subtrees, how do I combine them?" (DFS).
+    Need levels or the shortest steps? Use BFS with a queue.
+  data_structures: [Tree, Queue, Stack]
+  flashcards:
+    - front: "'Print the tree level by level'"
+      back: "BFS with a queue; process `len(queue)` nodes per level."
+    - front: "'Maximum depth of the tree'"
+      back: "DFS: 1 + max(depth(left), depth(right))."
+
+- id: heap
+  name: Heap / Priority Queue
+  icon: FILTER_LIST
+  pos: [0, 4]
+  requires: [trees]
+  summary: Always get the smallest (or largest) item in O(log n). The go-to for "top k" and scheduling.
+  signals:
+    - "'k largest / k smallest / k most frequent'"
+    - "Merge k sorted lists"
+    - "Running median"
+    - "Always process the cheapest/earliest next"
+  meaning: >
+    For top-k, keep a heap of size k (min-heap for k largest). For "always take the best next
+    item", push candidates and pop the best.
+  data_structures: [Heap]
+  flashcards:
+    - front: "'Find the k largest numbers'"
+      back: "Min-heap of size k: push each number, pop when size > k. O(n log k)."
+    - front: "'Median of a stream'"
+      back: "Two heaps: max-heap for the lower half, min-heap for the upper half."
+
+- id: backtracking
+  name: Backtracking
+  icon: UNDO
+  pos: [2, 4]
+  requires: [trees]
+  summary: Build candidates one choice at a time, undoing choices that can't lead to a solution.
+  signals:
+    - "'Return ALL combinations / permutations / subsets'"
+    - "Constraint puzzles (N-Queens, Sudoku, word search)"
+    - "Small n (≤ 20) and exponential output"
+  meaning: >
+    Recursive function: choose → explore → un-choose. Prune early when the partial answer
+    already breaks the rules.
+  data_structures: [Array, Recursion stack]
+  flashcards:
+    - front: "'All subsets of a list'"
+      back: "At each index, branch: include it or skip it. 2ⁿ results."
+    - front: "'Find a word in a grid of letters'"
+      back: "DFS from each cell; mark visited, explore 4 directions, unmark on return."
+
+- id: graphs
+  name: Graphs
+  icon: HUB
+  pos: [4, 4]
+  requires: [trees]
+  summary: Nodes + edges. BFS/DFS for reachability, topological sort for dependencies, union-find for components.
+  signals:
+    - "Grid of cells (islands, flood fill, rotting/spreading)"
+    - "Dependencies / prerequisites / ordering"
+    - "Connected components, cycles"
+    - "Shortest path in an unweighted graph"
+  meaning: >
+    Build an adjacency list (or treat the grid as one). BFS for shortest steps, DFS for exploring
+    components, Kahn's algorithm for topological order.
+  data_structures: [Graph, Queue, Hash set]
+  flashcards:
+    - front: "'Count islands in a 0/1 grid'"
+      back: "For each unvisited land cell, DFS/BFS to mark the whole island; count launches."
+    - front: "'Can all courses be finished given prerequisites?'"
+      back: "Topological sort; a cycle means impossible."
+
+- id: dynamic_programming
+  name: Dynamic Programming
+  icon: GRID_ON
+  pos: [2, 5]
+  requires: [backtracking]
+  summary: Overlapping subproblems. Store answers to smaller versions so you never recompute them.
+  signals:
+    - "'Number of ways', 'minimum cost', 'maximum value'"
+    - "Choices at each step that depend on earlier choices"
+    - "A backtracking solution that repeats the same states"
+  meaning: >
+    Define the state (dp[i] = best answer using the first i items), find the recurrence, set base
+    cases. Top-down memoisation or bottom-up table, then shrink to O(1) space if only the last
+    few states are used.
+  data_structures: [Array, Hash map]
+  flashcards:
+    - front: "'How many ways to climb n stairs taking 1 or 2 steps?'"
+      back: "dp[i] = dp[i-1] + dp[i-2]. Same shape as Fibonacci."
+    - front: "'Rob houses but never two adjacent ones'"
+      back: "dp[i] = max(dp[i-1], dp[i-2] + value[i])."
+
+- id: intervals_greedy
+  name: Intervals & Greedy
+  icon: TIMELINE
+  pos: [0, 5]
+  requires: [heap]
+  summary: Sort by start (or end), then sweep, making the locally best choice each step.
+  signals:
+    - "List of [start, end] ranges"
+    - "Merge overlapping / insert / count meeting rooms"
+    - "'Minimum number of X to cover/remove'"
+  meaning: >
+    Sort intervals, then walk through comparing each to the last kept one. For greedy problems,
+    convince yourself that the local choice never hurts the final answer.
+  data_structures: [Array, Heap]
+  flashcards:
+    - front: "'Merge all overlapping ranges'"
+      back: "Sort by start; extend the last merged range if they overlap, else append."
+    - front: "'Fewest meeting rooms needed'"
+      back: "Sort by start; min-heap of end times; reuse a room if the earliest end ≤ new start."

@@ -1,0 +1,241 @@
+- id: gift_card_pair
+  title: Gift Card Pair
+  pattern: arrays_hashing
+  difficulty: Easy
+  similar: {number: 1, slug: two-sum}
+  statement: >
+    You have a gift card worth exactly `target` and a list of item `prices`. Return the indexes
+    of the two different items whose prices add up to exactly `target`. Exactly one such pair
+    exists. Return the smaller index first.
+  examples:
+    - input: "prices = [3, 8, 1, 6], target = 9"
+      output: "[1, 2]"
+      explain: "8 + 1 = 9"
+    - input: "prices = [5, 5], target = 10"
+      output: "[0, 1]"
+  data_structure: Hash map
+  approach:
+    - Create an empty hash map from value → index.
+    - Walk through the array once with index i.
+    - "Compute the complement: need = target − current value."
+    - If the complement is already in the map, return its index and i.
+    - Otherwise store the current value with its index and continue.
+  hints:
+    - "The brute force checks every pair: O(n²). What are you repeatedly searching for?"
+    - "For each price p you need exactly one partner: target − p."
+    - "Remember every price you've passed (and where) so the partner lookup is O(1)."
+  complexity: {time: "O(n)", space: "O(n)"}
+  solutions:
+    python: |
+      def gift_card_pair(prices, target):
+          seen = {}
+          for i, price in enumerate(prices):
+              need = target - price
+              if need in seen:
+                  return [seen[need], i]
+              seen[price] = i
+          return []
+    java: |
+      public int[] giftCardPair(int[] prices, int target) {
+          Map<Integer, Integer> seen = new HashMap<>();
+          for (int i = 0; i < prices.length; i++) {
+              int need = target - prices[i];
+              if (seen.containsKey(need)) {
+                  return new int[]{seen.get(need), i};
+              }
+              seen.put(prices[i], i);
+          }
+          return new int[0];
+      }
+    cpp: |
+      vector<int> giftCardPair(vector<int>& prices, int target) {
+          unordered_map<int, int> seen;
+          for (int i = 0; i < (int)prices.size(); i++) {
+              int need = target - prices[i];
+              if (seen.count(need)) {
+                  return {seen[need], i};
+              }
+              seen[prices[i]] = i;
+          }
+          return {};
+      }
+  blanks:
+    python: ["target - price", "seen[price] = i"]
+    java: ["target - prices[i]", "seen.put(prices[i], i);"]
+    cpp: ["target - prices[i]", "seen[prices[i]] = i;"]
+  bug:
+    python: {find: "seen[price] = i", replace: "seen[i] = price", explain: "The map must be keyed by value so we can look up the complement."}
+    java: {find: "seen.put(prices[i], i);", replace: "seen.put(i, prices[i]);", explain: "The map must be keyed by value so we can look up the complement."}
+    cpp: {find: "seen[prices[i]] = i;", replace: "seen[i] = prices[i];", explain: "The map must be keyed by value so we can look up the complement."}
+  checks:
+    - {args: [[3, 8, 1, 6], 9], expect: [1, 2]}
+    - {args: [[5, 5], 10], expect: [0, 1]}
+  trace:
+    array: [3, 8, 1, 6]
+    frames:
+      - {step: 0, vars: {target: 9, seen: "{}"}, note: "Start with an empty map."}
+      - {step: 2, pointers: {i: 0}, vars: {need: 6, seen: "{}"}, note: "3 needs 6. Not seen yet."}
+      - {step: 4, pointers: {i: 0}, vars: {seen: "{3: 0}"}, note: "Remember 3 is at index 0."}
+      - {step: 2, pointers: {i: 1}, vars: {need: 1, seen: "{3: 0}"}, note: "8 needs 1. Not seen yet."}
+      - {step: 4, pointers: {i: 1}, vars: {seen: "{3: 0, 8: 1}"}, note: "Remember 8 is at index 1."}
+      - {step: 3, pointers: {i: 2}, vars: {need: 8, seen: "{3: 0, 8: 1}"}, highlight: [1, 2], note: "1 needs 8, which is at index 1. Return [1, 2]."}
+
+- id: duplicate_badge
+  title: Duplicate Badge Scan
+  pattern: arrays_hashing
+  difficulty: Easy
+  similar: {number: 217, slug: contains-duplicate}
+  statement: >
+    A building logs the badge ID of everyone who walks in. Given the list of `ids` scanned today,
+    return `true` if any badge was scanned more than once, otherwise `false`.
+  examples:
+    - input: "ids = [4, 7, 2, 7]"
+      output: "true"
+    - input: "ids = [10, 20, 30]"
+      output: "false"
+  data_structure: Hash set
+  approach:
+    - Create an empty hash set.
+    - Loop over each id.
+    - If the id is already in the set, return true.
+    - Otherwise add the id to the set.
+    - If the loop finishes, return false.
+  hints:
+    - "Comparing every pair is O(n²). Could sorting help? Could something faster?"
+    - "You only need to know *whether* you've seen an id, not where."
+    - "A set answers 'have I seen this?' in O(1)."
+  complexity: {time: "O(n)", space: "O(n)"}
+  solutions:
+    python: |
+      def has_duplicate(ids):
+          seen = set()
+          for badge in ids:
+              if badge in seen:
+                  return True
+              seen.add(badge)
+          return False
+    java: |
+      public boolean hasDuplicate(int[] ids) {
+          Set<Integer> seen = new HashSet<>();
+          for (int badge : ids) {
+              if (seen.contains(badge)) {
+                  return true;
+              }
+              seen.add(badge);
+          }
+          return false;
+      }
+    cpp: |
+      bool hasDuplicate(vector<int>& ids) {
+          unordered_set<int> seen;
+          for (int badge : ids) {
+              if (seen.count(badge)) {
+                  return true;
+              }
+              seen.insert(badge);
+          }
+          return false;
+      }
+  blanks:
+    python: ["set()", "badge in seen", "seen.add(badge)"]
+    java: ["new HashSet<>()", "seen.contains(badge)", "seen.add(badge);"]
+    cpp: ["seen.count(badge)", "seen.insert(badge);"]
+  bug:
+    python: {find: "seen.add(badge)", replace: "seen.discard(badge)", explain: "Each badge must be added to the set, otherwise nothing is ever remembered."}
+    java: {find: "seen.add(badge);", replace: "seen.remove(badge);", explain: "Each badge must be added to the set, otherwise nothing is ever remembered."}
+    cpp: {find: "seen.insert(badge);", replace: "seen.erase(badge);", explain: "Each badge must be added to the set, otherwise nothing is ever remembered."}
+  checks:
+    - {args: [[4, 7, 2, 7]], expect: true}
+    - {args: [[10, 20, 30]], expect: false}
+  trace:
+    array: [4, 7, 2, 7]
+    frames:
+      - {step: 0, vars: {seen: "{}"}, note: "Empty set."}
+      - {step: 3, pointers: {i: 0}, vars: {seen: "{4}"}, note: "4 is new, add it."}
+      - {step: 3, pointers: {i: 1}, vars: {seen: "{4, 7}"}, note: "7 is new, add it."}
+      - {step: 3, pointers: {i: 2}, vars: {seen: "{4, 7, 2}"}, note: "2 is new, add it."}
+      - {step: 2, pointers: {i: 3}, vars: {seen: "{4, 7, 2}"}, highlight: [1, 3], note: "7 is already in the set. Return true."}
+
+- id: anagram_buckets
+  title: Anagram Buckets
+  pattern: arrays_hashing
+  difficulty: Medium
+  similar: {number: 49, slug: group-anagrams}
+  statement: >
+    Given a list of lowercase `words`, put words that use exactly the same letters (in any order)
+    into the same bucket. Return the list of buckets in any order.
+  examples:
+    - input: 'words = ["tea", "eat", "ant", "tan"]'
+      output: '[["tea", "eat"], ["ant", "tan"]]'
+    - input: 'words = ["a"]'
+      output: '[["a"]]'
+  data_structure: Hash map
+  approach:
+    - Create a hash map from key → list of words.
+    - Loop over each word.
+    - Build the word's canonical key by sorting its letters.
+    - Append the word to the list stored under that key.
+    - Return all the lists in the map.
+  hints:
+    - "Two words are anagrams if they become identical after some transformation. Which one?"
+    - "Sorted letters (or a 26-count array) give every anagram the same 'signature'."
+    - "Use that signature as a hash map key."
+  complexity: {time: "O(n · k log k)", space: "O(n · k)"}
+  complexity_options:
+    time: ["O(n)", "O(n · k log k)", "O(n² · k)", "O(n log n)"]
+    space: ["O(1)", "O(n)", "O(n · k)", "O(k)"]
+  solutions:
+    python: |
+      from collections import defaultdict
+
+      def anagram_buckets(words):
+          groups = defaultdict(list)
+          for word in words:
+              key = "".join(sorted(word))
+              groups[key].append(word)
+          return list(groups.values())
+    java: |
+      public List<List<String>> anagramBuckets(String[] words) {
+          Map<String, List<String>> groups = new HashMap<>();
+          for (String word : words) {
+              char[] chars = word.toCharArray();
+              Arrays.sort(chars);
+              String key = new String(chars);
+              groups.computeIfAbsent(key, k -> new ArrayList<>()).add(word);
+          }
+          return new ArrayList<>(groups.values());
+      }
+    cpp: |
+      vector<vector<string>> anagramBuckets(vector<string>& words) {
+          unordered_map<string, vector<string>> groups;
+          for (const string& word : words) {
+              string key = word;
+              sort(key.begin(), key.end());
+              groups[key].push_back(word);
+          }
+          vector<vector<string>> result;
+          for (auto& [key, group] : groups) {
+              result.push_back(group);
+          }
+          return result;
+      }
+  blanks:
+    python: ['"".join(sorted(word))', "groups[key].append(word)"]
+    java: ["Arrays.sort(chars);", "new String(chars)"]
+    cpp: ["sort(key.begin(), key.end());", "groups[key].push_back(word);"]
+  bug:
+    python: {find: "groups[key].append(word)", replace: "groups[word].append(word)", explain: "Grouping must use the sorted key, otherwise every word gets its own bucket."}
+    java: {find: "groups.computeIfAbsent(key, k -> new ArrayList<>()).add(word);", replace: "groups.computeIfAbsent(word, k -> new ArrayList<>()).add(word);", explain: "Grouping must use the sorted key, otherwise every word gets its own bucket."}
+    cpp: {find: "groups[key].push_back(word);", replace: "groups[word].push_back(word);", explain: "Grouping must use the sorted key, otherwise every word gets its own bucket."}
+  io: {returns: sorted_nested}
+  checks:
+    - {args: [["tea", "eat", "ant", "tan"]], expect: [["tea", "eat"], ["ant", "tan"]]}
+    - {args: [["a"]], expect: [["a"]]}
+  trace:
+    array: ["tea", "eat", "ant", "tan"]
+    frames:
+      - {step: 0, vars: {groups: "{}"}, note: "Empty map of key → words."}
+      - {step: 3, pointers: {i: 0}, vars: {key: "aet", groups: "{aet: [tea]}"}, note: "'tea' sorted is 'aet'."}
+      - {step: 3, pointers: {i: 1}, vars: {key: "aet", groups: "{aet: [tea, eat]}"}, highlight: [0, 1], note: "'eat' also sorts to 'aet', same bucket."}
+      - {step: 3, pointers: {i: 2}, vars: {key: "ant", groups: "{aet: [tea, eat], ant: [ant]}"}, note: "'ant' starts a new bucket."}
+      - {step: 4, pointers: {i: 3}, vars: {key: "ant", groups: "{aet: [tea, eat], ant: [ant, tan]}"}, highlight: [2, 3], note: "'tan' joins 'ant'. Return the buckets."}
